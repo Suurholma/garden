@@ -1,6 +1,8 @@
 /* Test only: moves the clock and answers instead of SMHI. ?date=2027-07-10&wx=dry|wet|frost|storm|blight|down */
 (() => {
   const q = new URLSearchParams(location.search), D = Date, start = q.get('date') ? D.parse(q.get('date') + (q.get('date').length > 10 ? '' : 'T10:00:00Z')) : D.now(), shift = start - D.now(), kind = q.get('wx') || 'dry';
+  /* &ios=1: pretend to be Safari on an iPhone, &ios=icon: opened from the home screen icon */
+  if (q.get('ios')) { Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; test)' }); Object.defineProperty(navigator, 'standalone', { get: () => q.get('ios') === 'icon' }); }
   window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + shift])); } static now() { return D.now() + shift; } };
   const real = window.fetch, day = 864e5, ref = t => new D(t).toISOString().slice(0, 10), now = start;
   const W = { dry: [12, 24, 0], wet: [11, 18, 7], frost: [-1, 12, 0], storm: [9, 15, 1], blight: [13, 20, .5] }[kind] || [12, 24, 0];

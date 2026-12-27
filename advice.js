@@ -30,10 +30,10 @@ const THIRST = [.4, .4, .5, .7, .7, .9, 1.05, 1.05, .95, .7, .5, .4];
 /* limit: mm that may dry out before watering. About 45 mm in 30 cm of good soil, of which a third is easy to reach.
    Pots and the greenhouse hold less. air: share of outdoor evaporation. Both are estimates to be corrected by "Still damp". */
 export const ZONES = {
-  greenhouse: { n: 'Greenhouse', rain: false, limit: 10, air: .8 },
-  pots: { n: 'Greenhouse pots', rain: false, limit: 4, air: .8 },
-  covered: { n: 'Covered beds', rain: false, limit: 15, air: .8 },
-  open: { n: 'Open beds', rain: true, limit: 15, air: 1 }
+  greenhouse: { n: 'Växthus', rain: false, limit: 10, air: .8 },
+  pots: { n: 'Krukor i växthuset', rain: false, limit: 4, air: .8 },
+  covered: { n: 'Täckta bäddar', rain: false, limit: 15, air: .8 },
+  open: { n: 'Öppna bäddar', rain: true, limit: 15, air: 1 }
 };
 
 /** Runs the water balance day by day.
@@ -69,18 +69,18 @@ export function balance(zone, days, log, today = null, hourNow = 24, coveredAt =
 export function water(zone, days, log, nowMs, area = 0, coveredAt = 0) {
   const { date: today, hour } = local(nowMs), z = ZONES[zone];
   const b = balance(zone, days, log, today, hour, coveredAt), i = b.findIndex(x => x.date === today);
-  if (i < 0) return { state: 'unknown', text: 'No weather data right now. Feel the soil a finger deep.' };
+  if (i < 0) return { state: 'unknown', text: 'Inga väderdata just nu. Känn på jorden ett finger djupt.' };
   const dry = b[i].now, last = log.filter(e => e.what === 'watered').reduce((m, e) => Math.max(m, e.at), 0);
   const soon = days.slice(i, i + 2).reduce((s, d, k) => s + (k ? d.rain || 0 : Math.max(0, (d.rain || 0) - (d.rainSoFar || 0))), 0);
   const next = b.slice(i).find(x => x.dry >= z.limit), mm = Math.max(3, Math.round(dry));
-  const amount = `about ${mm} litres per m²` + (area ? `, ${Math.max(10, Math.round(mm * area / 10) * 10)} litres in all` : '');
+  const amount = `ungefär ${mm} liter per m²` + (area ? `, ${Math.max(10, Math.round(mm * area / 10) * 10)} liter totalt` : '');
   const r = { dry, last, soon, limit: z.limit, next: next?.date, mm };
   if (dry >= z.limit) {
-    if (z.rain && soon >= dry * .7 && dry < z.limit * 1.6) return { ...r, state: 'wait', text: `Dry, but about ${Math.round(soon)} mm of rain is expected by tomorrow night. Wait and see.` };
-    return { ...r, state: 'now', text: `Probably dry. Feel the soil a finger deep, and if it is dry, give ${amount}.` };
+    if (z.rain && soon >= dry * .7 && dry < z.limit * 1.6) return { ...r, state: 'wait', text: `Torrt, men ungefär ${Math.round(soon)} mm regn väntas till i morgon kväll. Avvakta.` };
+    return { ...r, state: 'now', text: `Troligen torrt. Känn på jorden ett finger djupt, och ge ${amount} om den är torr.` };
   }
-  if (next && gap(today, next.date) <= 1) return { ...r, state: 'soon', text: `Fine today. Probably dry by ${gap(today, next.date) ? 'tomorrow' : 'tonight'}.` };
-  return { ...r, state: 'ok', text: next ? `Damp enough. Likely dry in about ${gap(today, next.date)} days.` : 'Damp enough for the days ahead.' };
+  if (next && gap(today, next.date) <= 1) return { ...r, state: 'soon', text: `Det räcker i dag. Troligen torrt ${gap(today, next.date) ? 'i morgon' : 'i kväll'}.` };
+  return { ...r, state: 'ok', text: next ? `Tillräckligt fuktigt. Troligen torrt om ungefär ${gap(today, next.date)} dagar.` : 'Tillräckligt fuktigt de närmaste dagarna.' };
 }
 
 /* ---------- SMHI data ---------- */
@@ -135,41 +135,42 @@ export function toDays({ fc, rain, tmin, tmax, hour }, nowMs, back = 60) {
 
 /* ---------- warnings ---------- */
 /* Wind: 18 m/s is the estimated limit for a shut lid with both slide bolts on (3D model, Build it). 14 m/s leaves some margin. */
-const nightName = n => n < 0 ? 'Right now' : n === 0 ? 'Tonight' : n === 1 ? 'Tomorrow night' : 'The night after tomorrow';
-const dayName = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'The day after tomorrow';
+export const nightName = n => n < 0 ? 'Just nu' : n === 0 ? 'I natt' : n === 1 ? 'I morgon natt' : 'I övermorgon natt';
+const dayName = n => n === 0 ? 'I dag' : n === 1 ? 'I morgon' : 'I övermorgon';
 /** Risk of frost at plant height, from the lowest air temperature at 2 m. */
 export function frostLevel(t, cloud = 8, wind = 9) {
   if (t <= 0) return 'frost';
   if (t <= 2 || (t <= 4 && cloud <= 4 && wind <= 3)) return 'risk';       // clear, calm nights: the ground is colder than the air
   return null;
 }
-/** plan: {tender:[names growing outside], indoors:[tender names in the greenhouse], blight:bool, seedlings:bool} */
+/** plan: {any: something is planted, tender:[names that frost kills], indoors:[those in the greenhouse], salad: winter salad is planted, lids: a lid is built, blight:bool}.
+ *  No frost warnings before the first planting is ticked. */
 export function warnings(days, nowMs, plan) {
   const today = local(nowMs).date, m = +today.slice(5, 7), W = [];
   const early = local(nowMs).hour < 9;                                    // the night that began yesterday is still going on
   const near = days.filter(d => { const n = gap(today, d.date); return n >= (early ? -1 : 0) && n <= 2; });
   const add = (id, level, title, text) => { if (!W.some(w => w.id === id && w.level === level)) W.push({ id, level, title, text }); };
-  const names = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
+  const names = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' och ' + a.at(-1) : a[0];
   for (const d of near) {
     const n = gap(today, d.date), N = d.night;
     if (N) {
       const f = frostLevel(N.t, N.cloud, N.wind), T = Math.round(N.t);
-      if (f && m >= 3 && m <= 11) {
-        const what = plan.tender.length ? `Cover ${names(plan.tender)} with fleece before sunset, or bring them in.` : plan.seedlings ? 'Take in plants you are hardening off, and cover new seedlings.' : 'Nothing tender is planted out according to the plan.';
-        add('frost', f === 'frost' && (plan.tender.length || plan.seedlings) ? 'red' : 'amber', `${nightName(n)}: ${f === 'frost' ? 'frost' : 'risk of ground frost'}, ${T} °C`, `${what} ${f === 'risk' ? 'The ground can freeze even when the air is above zero.' : ''}`.trim());
-      } else if (f && N.t <= -5) add('hard', 'amber', `${nightName(n)}: hard frost, ${T} °C`, 'Lay fleece over winter salad in the greenhouse. Check that no water is left in hoses.');
-      else if (N.t < 10 && plan.indoors.length) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Close the greenhouse. ${names(plan.indoors)} ${plan.indoors.length > 1 ? 'want' : 'wants'} at least 10 °C.`);
+      if (f && plan.any) {
+        const what = plan.tender.length ? `Täck ${names(plan.tender)} med fiberduk före solnedgången, eller ta in dem.` : 'Inget frostkänsligt är planterat enligt listan. Täck gärna små plantor, och ta in det du avhärdar.';
+        add('frost', f === 'frost' && plan.tender.length ? 'red' : 'amber', `${nightName(n)}: ${f === 'frost' ? 'frost' : 'risk för markfrost'}, ${T} °C`, `${what} ${f === 'risk' ? 'Marken kan frysa även när luften är över noll.' : ''}`.trim());
+      } else if (f && N.t <= -5 && plan.salad) add('hard', 'amber', `${nightName(n)}: sträng frost, ${T} °C`, 'Lägg fiberduk över vintersalladen i växthuset. Se till att inget vatten är kvar i slangarna.');
+      else if (N.t < 10 && plan.indoors.length) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Stäng växthuset. ${names(plan.indoors).replace(/^./, c => c.toUpperCase())} vill ha minst 10 °C.`);
     }
     if (n < 0) continue;
-    if (d.tmax >= 25 && m >= 4 && m <= 9) add('heat', 'amber', `${dayName(n)}: ${Math.round(d.tmax)} °C`, 'Open the greenhouse and any covers in the morning. Water early or in the evening.');
-    else if (d.tmax >= 18 && m >= 3 && m <= 9) add('air', 'info', `${dayName(n)}: ${Math.round(d.tmax)} °C`, 'Air the greenhouse and open covers when the sun is out.');
-    if (d.gust >= 18) add('wind', 'red', `${dayName(n)}: gusts of ${Math.round(d.gust)} m/s`, 'Before it starts, loosen the front batten on each lid and roll the plastic back to the hinges. Shut the greenhouse. Leave the lids alone while it blows.');
-    else if (d.gust >= 14) add('wind', 'amber', `${dayName(n)}: gusts of ${Math.round(d.gust)} m/s`, 'Shut the lids with both slide bolts and the wing nuts. Shut the greenhouse door.');
-    if ((d.snow || 0) >= 5) add('snow', 'amber', `${dayName(n)}: snow, about ${Math.round(d.snow)} mm as water`, 'Brush it off the greenhouse roof and covers before it gets heavy.');
+    if (d.tmax >= 25 && m >= 4 && m <= 9) add('heat', 'amber', `${dayName(n)}: ${Math.round(d.tmax)} °C`, 'Öppna växthuset och locken på morgonen. Vattna tidigt eller på kvällen.');
+    else if (d.tmax >= 18 && m >= 3 && m <= 9) add('air', 'info', `${dayName(n)}: ${Math.round(d.tmax)} °C`, 'Vädra växthuset och öppna locken när solen är framme.');
+    if (d.gust >= 18) add('wind', 'red', `${dayName(n)}: vindbyar på ${Math.round(d.gust)} m/s`, plan.lids ? 'Lossa den främre ribban på varje lock innan det börjar, och rulla plasten bakåt till gångjärnen. Stäng växthuset. Rör inte locken medan det blåser.' : 'Stäng växthuset och ta in lösa saker innan det börjar.');
+    else if (d.gust >= 14) add('wind', 'amber', `${dayName(n)}: vindbyar på ${Math.round(d.gust)} m/s`, plan.lids ? 'Stäng locken med båda skjutreglarna och vingmuttrarna. Stäng växthusdörren.' : 'Stäng växthusdörren och ta in lösa saker.');
+    if ((d.snow || 0) >= 5) add('snow', 'amber', `${dayName(n)}: snö, ungefär ${Math.round(d.snow)} mm i smält form`, 'Borsta av växthustaket och locken innan den blir tung.');
   }
   if (plan.blight && m >= 6 && m <= 9) for (let i = near.findIndex(d => d.date === today); i >= 0 && i + 1 < near.length; i++) {
     const ok = d => d.tmin >= 10 && (d.wet || 0) >= 6;
-    if (ok(near[i]) && ok(near[i + 1])) { add('blight', 'amber', 'Good weather for blight', 'Two warm, damp days in a row. Look for brown patches on potato and tomato leaves, and remove sick leaves. Keep tomato leaves dry.'); break; }
+    if (ok(near[i]) && ok(near[i + 1])) { add('blight', 'amber', 'Väder för bladmögel', 'Två varma, fuktiga dagar i rad. Leta efter bruna fläckar på potatis- och tomatblad, och ta bort sjuka blad. Håll tomatbladen torra.'); break; }
   }
   const rank = { red: 0, amber: 1, info: 2 };
   return W.sort((a, b) => rank[a.level] - rank[b.level]);

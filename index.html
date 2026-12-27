@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://www.gstatic.com https://*.smhi.se https://*.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#25602f">
-<title>Garden 2027</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Trädgården 2027</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trädgården"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1f6e6,#11180e);--card:light-dark(#fff,#1d2718);--ink:light-dark(#1a2413,#ecf3e2);--mute:light-dark(#53604a,#a9b89c);--line:light-dark(#cbd8b8,#38462f);--acc:light-dark(#25602f,#9bd67a);--on:light-dark(#fff,#11180e);--hot:#c63d22;--soil:#4a3122;--done:light-dark(#e2ebd2,#172012);--sea:#27465e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -90,112 +90,117 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
 .ckl{display:flex;gap:10px;align-items:center;margin-top:12px;min-height:44px}.ckl input{width:24px;height:24px}
 #late .ck{margin:0 -16px;border-radius:0}
 @media(max-width:480px){.tabs button{font-size:14px}}
+.own{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-right:12px}.own:has(:checked){background:var(--done)}.own b{overflow-wrap:anywhere}#todolist .ck label:has(:checked) .tip{display:block}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin:0 0 12px}.addrow input{width:100%}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
-  <div class="bar"><div><h1 id="title">Today</h1><p id="who"></p></div><button id="sync" aria-label="Sharing"></button></div>
-  <div class="tabs" role="tablist"><button role="tab" data-t="today">Today</button><button role="tab" data-t="month">Month</button><button role="tab" data-t="beds">Beds</button><button role="tab" data-t="year">Year</button><button role="tab" data-t="crops">Crops</button><button role="tab" data-t="build">Build</button></div>
+  <div class="bar"><div><h1 id="title">I dag</h1><p id="who"></p></div><button id="sync" aria-label="Delning"></button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-t="today">I dag</button><button role="tab" data-t="month">Månad</button><button role="tab" data-t="beds">Bäddar</button><button role="tab" data-t="year">Året</button><button role="tab" data-t="crops">Grödor</button><button role="tab" data-t="build">Bygg</button></div>
 </div></div>
 <main class="wrap">
 <section id="today" role="tabpanel">
   <div id="warn" aria-live="polite"></div>
   <div id="visit"></div>
-  <h2>Watering</h2>
+  <h2>Vår lista</h2>
+  <div class="addrow"><label for="newtodo">Ny uppgift<input type="text" id="newtodo" maxlength="200" autocomplete="off" enterkeyhint="done"></label><button class="go" id="todoaddb">Lägg till</button></div>
+  <div id="todolist"></div>
+  <h2>Vattning</h2>
   <div id="water"></div>
-  <p class="sub" id="wnote">A rule of thumb from rain, warmth and forecast. Newly sown rows dry out faster, so look at them every day or two. "Still damp" corrects the advice.</p>
-  <div id="rounds"><h2>Regular checks</h2><ul class="ck" id="roundlist"></ul></div>
-  <h2>Next jobs</h2><ul class="ck" id="nextjobs"></ul>
-  <h2>Forecast</h2><div id="fc"></div>
-  <h2>Latest</h2><ul class="ck" id="latest"></ul>
-  <p class="foot">Weather: SMHI open data. Rain and temperature are measured in central Göteborg, and your garden can be colder. Frost limits are my own cautious rule, so check a thermometer on clear nights. Watering: <a href="https://www.fao.org/4/X0490e/x0490e00.htm">FAO 56</a>. Blight: Hutton Criteria.</p>
+  <p class="sub" id="wnote">En tumregel från regn, värme och prognos. Nysådda rader torkar snabbare, så titta till dem varje eller varannan dag. "Fortfarande fuktigt" rättar till rådet.</p>
+  <div id="rounds"><h2>Återkommande kontroller</h2><ul class="ck" id="roundlist"></ul></div>
+  <h2>Nästa uppgifter i planen</h2><ul class="ck" id="nextjobs"></ul>
+  <h2>Prognos</h2><div id="fc"></div>
+  <h2>Senaste</h2><ul class="ck" id="latest"></ul>
+  <p class="foot">Väder: SMHI:s öppna data. Regn och temperatur mäts i centrala Göteborg, och det kan vara kallare hos er. Frostgränserna är en egen försiktig regel, så titta på en termometer klara nätter. Vattning: <a href="https://www.fao.org/4/X0490e/x0490e00.htm">FAO 56</a>. Bladmögel: Hutton Criteria.</p>
 </section>
 <section id="month" role="tabpanel" hidden>
   <div class="pips" id="pips"></div><div class="key"><p id="keyline"></p></div>
   <ul class="ck" id="jobs"></ul><div id="late" style="margin-top:14px"></div>
-  <div class="nav"><button id="prev">Back</button><button id="next">Next</button></div>
+  <div class="nav"><button id="prev">Tillbaka</button><button id="next">Nästa</button></div>
 </section>
 <section id="beds" role="tabpanel" hidden>
-  <div class="map" id="map" aria-label="Map of the garden, north is up"></div>
-  <p class="sub">North is up. Jobs, calendar and watering follow what you choose here. A white double line marks a bed with a cover on.</p>
+  <div class="map" id="map" aria-label="Karta över trädgården, norr är uppåt"></div>
+  <p class="sub">Norr är uppåt. Uppgifter, kalender och vattning följer det du väljer här. En vit dubbel linje visar en bädd med locket på.</p>
   <div class="panel" id="bed"></div>
 </section>
 <section id="year" role="tabpanel" hidden>
-  <h2>Sow, plant, harvest</h2>
-  <p class="lg"><span><i style="background:#4d7fa6"></i>Sow indoors</span><span><i class="s2"></i>Sow in the bed</span><span><i style="background:#5f9a35"></i>Plant out</span><span><i style="background:#d9622b"></i>Harvest</span></p>
+  <h2>Så, plantera, skörda</h2>
+  <p class="lg"><span><i style="background:#4d7fa6"></i>Så inomhus</span><span><i class="s2"></i>Så i bädden</span><span><i style="background:#5f9a35"></i>Plantera ut</span><span><i style="background:#d9622b"></i>Skörda</span></p>
   <div class="cal" id="bars"></div>
-  <h2>Fill the gaps</h2>
+  <h2>Fyll luckorna</h2>
   <ul class="facts">
-    <li><b>B03</b><span>Covered salad until June, then cucumbers.</span></li>
-    <li><b>Greenhouse</b><span>Chili and tomatoes until late September, then winter salad.</span></li>
-    <li><b>After onions</b><span>Pak choi in late July or early August.</span></li>
-    <li><b>After potatoes</b><span>Kale by mid July, 35 to 40 cm apart. Firm the soil around it, or autumn storms push it over.</span></li>
-    <li><b>After peas or beans</b><span>Garlic in October.</span></li>
+    <li><b>B03</b><span>Täckt sallad till juni, sedan gurka.</span></li>
+    <li><b>Växthuset</b><span>Chili och tomat till slutet av september, sedan vintersallad.</span></li>
+    <li><b>Efter löken</b><span>Pak choi i slutet av juli eller början av augusti.</span></li>
+    <li><b>Efter potatisen</b><span>Grönkål senast i mitten av juli, med 35 till 40 cm avstånd. Tryck till jorden runt den, annars välter höststormarna den.</span></li>
+    <li><b>Efter ärtor eller bönor</b><span>Vitlök i oktober.</span></li>
   </ul>
-  <h2>Göteborg and the book</h2>
-  <p>The book's garden is in Aberystwyth, on the Welsh coast. This is how far its calendar moves here, judged by night temperature. The first number is Göteborg city, the second Landvetter.</p>
+  <h2>Göteborg och boken</h2>
+  <p>Bokens trädgård ligger i Aberystwyth på Wales kust. Så här mycket flyttas dess kalender här, räknat på nattemperaturen. Första siffran är Göteborgs centrum, den andra Landvetter.</p>
   <ul class="facts">
-    <li><b>March</b><span>30 to 43 days later. Nights average 0 to -1 °C here and 3.6 °C there.</span></li>
-    <li><b>April</b><span>10 to 23 days later.</span></li>
-    <li><b>May</b><span>From no delay to 12 days later.</span></li>
-    <li><b>June to August</b><span>About the same. City nights are about 2 °C warmer than the book's, Landvetter's about the same.</span></li>
-    <li><b>October</b><span>12 to 26 days earlier. This is the big difference: autumn sowings can't wait.</span></li>
-    <li><b>November</b><span>19 to 35 days earlier.</span></li>
-    <li><b>Light</b><span>Under 10 hours of day from 17 October to 24 February, about a week longer at each end than there. Plants nearly stop growing.</span></li>
+    <li><b>Mars</b><span>30 till 43 dagar senare. Nätterna är i snitt 0 till -1 °C här och 3,6 °C där.</span></li>
+    <li><b>April</b><span>10 till 23 dagar senare.</span></li>
+    <li><b>Maj</b><span>Från ingen skillnad till 12 dagar senare.</span></li>
+    <li><b>Juni till augusti</b><span>Ungefär likadant. Nätterna i stan är ungefär 2 °C varmare än bokens, Landvetters ungefär lika.</span></li>
+    <li><b>Oktober</b><span>12 till 26 dagar tidigare. Det är den stora skillnaden: höstens sådder kan inte vänta.</span></li>
+    <li><b>November</b><span>19 till 35 dagar tidigare.</span></li>
+    <li><b>Ljus</b><span>Under 10 timmars dagsljus från 17 oktober till 24 februari, ungefär en vecka längre i varje ände än där. Växterna slutar nästan växa.</span></li>
   </ul>
-  <p class="foot">SMHI and <a href="https://www.metoffice.gov.uk/research/climate/maps-and-data/location-specific-long-term-averages/gcm4k8cnp">Met Office, Gogerddan</a>, averages for 1991 to 2020. Only nights are compared, not sun or daytime warmth. The planting dates on this page are my own judgement from these numbers.</p>
-  <h2>Local weather to plan by</h2>
+  <p class="foot">SMHI och <a href="https://www.metoffice.gov.uk/research/climate/maps-and-data/location-specific-long-term-averages/gcm4k8cnp">Met Office, Gogerddan</a>, medelvärden för 1991 till 2020. Bara nätterna är jämförda, inte sol eller dagsvärme. Planteringsdatumen på sidan är en egen bedömning utifrån siffrorna.</p>
+  <h2>Väder att planera efter</h2>
   <ul class="facts">
-    <li><b>17 Apr to 4 May</b><span>Last spring frost in a middle year. First date Göteborg city, second Landvetter. One year in ten it's later than 27 April or 12 May.</span></li>
-    <li><b>16 to 29 May</b><span>First week when nights average 10 °C, the least tomato and chili want. One year in ten it takes until 1 or 15 June.</span></li>
-    <li><b>26 Aug to 11 Sep</b><span>Nights drop below a 10 °C average again. Landvetter first, then the city.</span></li>
-    <li><b>18 to 29 Oct</b><span>First autumn frost in a middle year, Landvetter first. One year in ten it comes before 7 or 12 October.</span></li>
+    <li><b>17 apr till 4 maj</b><span>Sista vårfrosten ett mittenår. Första datumet är Göteborgs centrum, det andra Landvetter. Ett år av tio kommer den senare än 27 april respektive 12 maj.</span></li>
+    <li><b>16 till 29 maj</b><span>Första veckan när nätterna är i snitt 10 °C, det minsta tomat och chili vill ha. Ett år av tio dröjer det till 1 respektive 15 juni.</span></li>
+    <li><b>26 aug till 11 sep</b><span>Nätterna går under 10 °C i snitt igen. Först i Landvetter, sedan i stan.</span></li>
+    <li><b>18 till 29 okt</b><span>Första höstfrosten ett mittenår, först i Landvetter. Ett år av tio kommer den före 7 respektive 12 oktober.</span></li>
   </ul>
-  <p class="foot">From SMHI daily minimum temperatures 1996 to 2025. The garden probably lies between the two stations. Ground frost comes later in spring and earlier in autumn than these dates.</p>
+  <p class="foot">Från SMHI:s dygnslägsta temperaturer 1996 till 2025. Trädgården ligger troligen mellan de två stationerna. Markfrost kommer senare på våren och tidigare på hösten än de här datumen.</p>
 </section>
 
 
 <section id="crops" role="tabpanel" hidden>
-  <h2>Harvest log</h2>
-  <div class="panel"><div class="m"><label for="hc">Crop<select id="hc"></select></label><label for="hk">Weight in kg<input type="text" inputmode="decimal" id="hk"></label></div>
-  <p style="margin:12px 0 0"><button class="plain" id="hadd">Add harvest</button></p><p class="res" id="hsum"></p></div>
-  <h2>How to grow them</h2>
+  <h2>Skördelogg</h2>
+  <div class="panel"><div class="m"><label for="hc">Gröda<select id="hc"></select></label><label for="hk">Vikt i kg<input type="text" inputmode="decimal" id="hk"></label></div>
+  <p style="margin:12px 0 0"><button class="plain" id="hadd">Lägg till skörd</button></p><p class="res" id="hsum"></p></div>
+  <h2>Så odlar du dem</h2>
   <div id="cards"></div>
-  <p class="foot">Spacing, sowing and care: <a href="https://www.rhs.org.uk/vegetables">RHS grow your own</a>, and Plantagen for <a href="https://plantagen.se/artiklar/tips-och-rad/vaxtguider/tomater-odla-dina-egna">tomato</a> and <a href="https://plantagen.se/se/artiklar/tips-och-rad/vaxtguider/chili">chili</a>. Radish, spinach, pak choi, onions, potatoes, cucumbers and winter salad: The Self-Sufficiency Garden, pages 48 to 127. Garlic: <a href="https://www.tv4.se/artikel/59ed73864bd8e553f30036f8/sa-odlar-du-din-egen-vitlok">TV4</a>. Both the book and RHS are written for the UK. The planting-out dates for tomato, chili, squash and beans are set later here, from Göteborg night temperatures. For the other crops, the dates are my estimates, so go by soil warmth more than by the date.</p>
+  <p class="foot">Avstånd, sådd och skötsel: <a href="https://www.rhs.org.uk/vegetables">RHS grow your own</a>, och Plantagen för <a href="https://plantagen.se/artiklar/tips-och-rad/vaxtguider/tomater-odla-dina-egna">tomat</a> och <a href="https://plantagen.se/se/artiklar/tips-och-rad/vaxtguider/chili">chili</a>. Rädisor, spenat, pak choi, lök, potatis, gurka och vintersallad: The Self-Sufficiency Garden, sidorna 48 till 127. Vitlök: <a href="https://www.tv4.se/artikel/59ed73864bd8e553f30036f8/sa-odlar-du-din-egen-vitlok">TV4</a>. Både boken och RHS är skrivna för Storbritannien. Datumen för att plantera ut tomat, chili, squash och bönor är satta senare här, efter nattemperaturerna i Göteborg. För övriga grödor är datumen egna uppskattningar, så gå mer på jordens värme än på datumet.</p>
 </section>
 
 
 <section id="build" role="tabpanel" hidden>
-  <h2>The lid</h2>
-  <p>One kind of lid for all four covered beds: a wooden frame with bent water hose in drilled holes, and one sheet of plastic. Start with B03, then make the others.</p>
+  <h2>Locket</h2>
+  <p>Samma sorts lock till alla fyra täckta bäddar: en träram med böjd vattenslang i borrade hål och ett enda plastark. Börja med B03 och gör sedan de andra.</p>
   <ul class="facts">
-    <li><b>Frame</b><span>Pine, 45 x 45 mm, as big as the bed.</span></li>
-    <li><b>Hoops</b><span>20 mm PE water hose, pushed down into holes in the two long sides. About 50 cm between hoops.</span></li>
-    <li><b>Plastic</b><span>One sheet, held under a thin wooden batten on each long side. Roll up the ends to let air in.</span></li>
-    <li><b>Hinges</b><span>Ordinary door hinges on one long side, and two small slide bolts on the other.</span></li>
-    <li><b>Prop</b><span>A wooden stick at each end holds the lid open. Fasten both wing nuts before you let go. Open it only in calm weather (gusts under about 4 m/s), with two people for B09.</span></li>
-    <li><b>Compost</b><span>For B03: about 200 litres raises the soil 10 cm. Stop 3 cm below the edge.</span></li>
-    <li><b>Water</b><span>Rain can't get in. Set the cover to Yes under Beds while the lid is shut, and the advice follows.</span></li>
+    <li><b>Ram</b><span>Furu, 45 x 45 mm, lika stor som bädden.</span></li>
+    <li><b>Bågar</b><span>20 mm vattenslang (PEM-slang), nertryckt i hål i de två långsidorna. Ungefär 50 cm mellan bågarna.</span></li>
+    <li><b>Plast</b><span>Ett ark, fastklämt under en tunn träribba på varje långsida. Rulla upp gavlarna för att vädra.</span></li>
+    <li><b>Gångjärn</b><span>Vanliga dörrgångjärn på ena långsidan och två små skjutreglar på den andra.</span></li>
+    <li><b>Stöd</b><span>En träpinne i varje ände håller locket öppet. Dra åt båda vingmuttrarna innan du släpper. Öppna bara i lugnt väder (vindbyar under ungefär 4 m/s), och var två om B09.</span></li>
+    <li><b>Kompost</b><span>Till B03: ungefär 200 liter höjer jorden 10 cm. Sluta 3 cm under kanten.</span></li>
+    <li><b>Vatten</b><span>Regnet når inte in. Välj Ja för locket under Bäddar när det är stängt, så följer vattningsrådet med.</span></li>
   </ul>
-  <p><a href="https://claude.ai/artifact/P7f4fCNhkvUvdKPiRxu3pe">Building instructions with cut list</a>, made for your measured sizes. Fleece over the salad on frosty nights helps more than the plastic does.</p>
-  <h2>Measure the beds</h2>
-  <p>The sizes come from an aerial photo and can be 20 cm wrong. Measure outside edge to outside edge, in centimetres.</p>
+  <p><a href="https://claude.ai/artifact/P7f4fCNhkvUvdKPiRxu3pe">Bygganvisning med kaplista</a> (på engelska), anpassad efter dina egna mått. Fiberduk över salladen frostnätter hjälper mer än plasten.</p>
+  <h2>Mät bäddarna</h2>
+  <p>Måtten kommer från ett flygfoto och kan vara 20 cm fel. Mät från ytterkant till ytterkant, i centimeter.</p>
   <div id="meas"></div>
-  <h2>Before you build</h2>
+  <h2>Innan du bygger</h2>
   <ul class="ck" id="buildlist"></ul>
 </section>
 </main>
 <div id="toast" role="status" hidden></div>
 <dialog id="join" aria-labelledby="jh"><form id="joinform" novalidate>
-  <h2 id="jh">Shared garden</h2>
-  <label class="lab" for="jname">Your name</label><input type="text" id="jname" maxlength="30" autocomplete="off">
-  <div id="jbox"><label class="lab" for="jcode">Garden code or link</label><input type="text" id="jcode" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <p class="sub">Leave it empty to use the app on this phone only. Anyone with the code can change the garden.</p></div>
-  <p class="sub" id="jno">Sharing is not set up yet, so everything stays on this phone.</p>
-  <label class="ckl" id="jmove"><input type="checkbox" id="jmovebox" checked>Add what is already ticked on this phone</label>
+  <h2 id="jh">Delad trädgård</h2>
+  <label class="lab" for="jname">Ditt namn</label><input type="text" id="jname" maxlength="30" autocomplete="off">
+  <div id="jbox"><label class="lab" for="jcode">Trädgårdskod eller länk</label><input type="text" id="jcode" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p class="sub">Lämna tomt för att bara använda appen på den här telefonen. Alla som har koden kan ändra i trädgården.</p></div>
+  <p class="sub" id="jno">Delning är inte inställd än, så allt stannar på den här telefonen.</p>
+  <label class="ckl" id="jmove"><input type="checkbox" id="jmovebox" checked>Ta med det som redan är avbockat på den här telefonen</label>
   <p id="jerr" role="alert"></p>
-  <div class="two2"><button type="button" class="plain" id="jclose">Close</button><button class="go" id="jgo">Save</button></div>
-  <div class="two2"><button type="button" class="plain" id="jshare">Send the link</button><button type="button" class="plain" id="jleave">Leave</button></div>
+  <div class="two2"><button type="button" class="plain" id="jclose">Stäng</button><button class="go" id="jgo">Spara</button></div>
+  <div class="two2"><button type="button" class="plain" id="jshare">Skicka länken</button><button type="button" class="plain" id="jleave">Lämna</button></div>
 </form></dialog>
 <script type="module" src="app.js"></script>
 </body>

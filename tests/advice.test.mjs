@@ -1,7 +1,8 @@
 /* Run: node --test tests/*.mjs */
+import { planted } from '../data.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { sunMm, et0, balance, water, warnings, frostLevel, toDays, local, addDays, gap, ZONES } from '../advice.js';
-const plan = { tender: [], indoors: [], blight: false, covers: false, seedlings: false };
+const plan = { any: true, tender: [], indoors: [], blight: false, covers: false };
 const days = (from, n, o = {}) => Array.from({ length: n }, (_, i) => ({ date: addDays(from, i), tmin: 12, tmax: 24, rain: 0, ...o }));
 const at = s => Date.parse(s);
 
@@ -39,7 +40,7 @@ test('a forgotten bed never asks for more than twice the limit', () => {
 });
 test('a mild frost tonight does not hide a hard one tomorrow', () => {
   const now = Date.parse('2027-05-20T10:00:00Z'), day = (n, t) => ({ date: addDays('2027-05-20', n), tmin: 5, tmax: 12, rain: 0, night: { t, cloud: 8, wind: 5 } });
-  const W = warnings([day(0, 2), day(1, -3)], now, { tender: ['tomato'], indoors: [], blight: false, seedlings: false }).filter(w => w.id === 'frost');
+  const W = warnings([day(0, 2), day(1, -3)], now, { any: true, tender: ['tomat'], indoors: [], blight: false }).filter(w => w.id === 'frost');
   assert.deepEqual(W.map(w => w.level), ['red', 'amber']);
 });
 test('rain before the cover went on still counts', () => {
@@ -49,8 +50,8 @@ test('rain before the cover went on still counts', () => {
 });
 test('frost in the night already under way is shown', () => {
   const day = (n, t) => ({ date: addDays('2027-05-20', n), tmin: 5, tmax: 12, rain: 0, night: { t, cloud: 8, wind: 5 } }), D = [day(-1, -1), day(0, 8)];
-  const f = iso => warnings(D, Date.parse(iso), { tender: ['tomato'], indoors: [], blight: false, seedlings: false }).filter(w => w.id === 'frost');
-  assert.match(f('2027-05-20T01:00:00Z')[0].title, /^Right now: frost/); assert.equal(f('2027-05-20T10:00:00Z').length, 0);
+  const f = iso => warnings(D, Date.parse(iso), { any: true, tender: ['tomat'], indoors: [], blight: false }).filter(w => w.id === 'frost');
+  assert.match(f('2027-05-20T01:00:00Z')[0].title, /^Just nu: frost/); assert.equal(f('2027-05-20T10:00:00Z').length, 0);
 });
 test('frost levels', () => {
   assert.equal(frostLevel(-1), 'frost'); assert.equal(frostLevel(0), 'frost'); assert.equal(frostLevel(2, 8, 9), 'risk');
@@ -58,8 +59,8 @@ test('frost levels', () => {
 });
 test('warnings: frost names the plants, wind and blight follow their limits', () => {
   const now = at('2027-06-02T10:00:00Z'), D = days('2027-06-02', 3).map((d, i) => ({ ...d, tmax: 16, night: { t: i ? 8 : -1, cloud: 0, wind: 1 }, gust: i === 1 ? 22 : 5 }));
-  const W = warnings(D, now, { ...plan, tender: ['Tomato', 'Squash'] });
-  assert.equal(W[0].level, 'red'); assert.match(W.find(w => w.id === 'frost').text, /Tomato and Squash/); assert.equal(W.find(w => w.id === 'wind').level, 'red');
+  const W = warnings(D, now, { ...plan, tender: ['Tomat', 'Squash'] });
+  assert.equal(W[0].level, 'red'); assert.match(W.find(w => w.id === 'frost').text, /Tomat och Squash/); assert.equal(W.find(w => w.id === 'wind').level, 'red');
   const wet = days('2027-07-02', 3, { tmin: 12, wet: 7 });
   assert.ok(warnings(wet, at('2027-07-02T10:00:00Z'), { ...plan, blight: true }).some(w => w.id === 'blight'));
   assert.ok(!warnings(wet, at('2027-07-02T10:00:00Z'), plan).some(w => w.id === 'blight'));
@@ -71,4 +72,10 @@ test('SMHI data: missing days are filled, missing values skipped, broken parts t
   assert.ok(D.every(d => Number.isFinite(d.tmin) && Number.isFinite(d.tmax) && Number.isFinite(d.rain))); assert.equal(D.find(d => d.date === '2027-07-06').rainSoFar, .4);
   assert.equal(D.find(d => d.date === '2027-07-07').gust, 0); assert.ok(D.find(d => d.date === '2027-07-06').night);
   assert.deepEqual(toDays({}, now), []);
+});
+test('no frost warning before the first planting is ticked, and none after the tender crops are cleared', () => {
+  const now = Date.parse('2027-04-20T10:00:00Z'), D = [{ date: '2027-04-20', tmin: -3, tmax: 8, night: { t: -3, cloud: 0, wind: 1 } }];
+  const f = on => { const p = planted(id => on.includes(id)); return warnings(D, now, { blight: false, ...p }).filter(w => w.id === 'frost' || w.id === 'hard'); };
+  assert.equal(f([]).length, 0); assert.equal(f(['seeds', 'tom1', 'cov3']).length, 0);
+  assert.equal(f(['rad1'])[0].level, 'amber'); assert.equal(f(['tom5'])[0].level, 'red'); assert.equal(f(['tom5', 'frost']).length, 0);
 });

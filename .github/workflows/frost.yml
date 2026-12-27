@@ -1,4 +1,4 @@
-name: Frost warning
+name: Frostvarning
 on:
   schedule:
     - cron: "17 11 * * *"   # 11:17 UTC, about 13:17 in summer
@@ -16,10 +16,12 @@ jobs:
       - id: check
         env:
           TEST: ${{ github.event_name == 'workflow_dispatch' && 'yes' || 'no' }}
+          GARDEN_CODE: ${{ secrets.GARDEN_CODE }}
         run: node tools/frost.mjs
       - name: Open an issue, so that GitHub sends an e-mail
         if: steps.check.outputs.title != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ steps.check.outputs.title }}
-        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "Cover tender plants with fleece before sunset, or bring them in. Based on SMHI's forecast."
+          BODY: ${{ steps.check.outputs.body }}
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
