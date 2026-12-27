@@ -80,7 +80,7 @@ test('no frost warning before the first planting is ticked, and none after the t
   assert.equal(f(['rad1'])[0].level, 'amber'); assert.equal(f(['tom5'])[0].level, 'red'); assert.equal(f(['tom5', 'frost']).length, 0);
 });
 test('the lists fit together: known crops, unique ids, keys short enough for the database rules', () => {
-  const known = k => !k || k === 'cover' || Object.hasOwn(C, k);
+  const known = k => !k || k === 'cover' || k === 'cabin' || Object.hasOwn(C, k);
   assert.ok(JOBS.every(j => known(j[6])) && ROUNDS.every(r => known(r[6])) && Object.values(B).every(b => (b.def || []).every(known)));
   assert.equal(new Set(JOBS.map(j => j[0])).size, JOBS.length); assert.ok(JOBS.every(j => ('t-' + j[0]).length <= 40 && j[1] <= j[2]));
   assert.ok(Object.values(C).every(c => c.per ? !c.p && !c.b && c.h : c.p || c.b));

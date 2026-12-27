@@ -126,8 +126,8 @@ function drawTodo() {
 }
 
 /* ---------- Month ---------- */
-const TAG = { cover: 'B03' };
-const tagOn = (k, u) => !k || k === 'cover' || u.has(k);
+const TAG = { cover: 'B03', cabin: 'Stugan' };
+const tagOn = (k, u) => !k || Object.hasOwn(TAG, k) || u.has(k);
 const jobRow = ([id, , , t, tip, when, crop]) => {
   const x = data.kv['t-' + id], on = x?.v === true;
   return `<li><label><input type="checkbox" id="t-${id}" ${on ? 'checked' : ''}><span>${when ? `<span class="when">${when}</span>` : ''}${crop ? `<span class="tag">${TAG[crop] || C[crop].n}</span>` : ''}<b>${t}</b>${on ? `<span class="by">${byWho(x)}</span>` : ''}${tip ? `<span class="tip">${tip}</span>` : ''}</span></label></li>`;
@@ -151,8 +151,9 @@ function drawBeds() {
     const c = crops(id), o = others(id), a = c.map(k => C[k].c), bg = a.length > 1 ? `linear-gradient(90deg,${a.map((x, i) => `${x} ${i / a.length * 100}% ${(i + 1) / a.length * 100}%`).join(',')})` : a[0] || (o.length ? '#3f6e3a' : '');
     return `<button data-b="${id}" class="${b.in ? 'gh ' : ''}${covered(id) ? 't ' : ''}${a.length > 1 ? 'two' : ''}" aria-pressed="${id === ui.bed}" aria-label="${b.n || id}: ${esc(list([...c.map(k => C[k].n), ...o])) || 'ledig'}" style="${at(b.r)};${bg ? '--c:' + bg : ''};--k:${c.length === 1 && C[c[0]].k || '#fff'}">${b.n ? 'Växt&shy;hus' : id}</button>`;
   }).join('') + `<span style="${at([8.9, 6.05, 9.7, 7.35])}">Box</span>`;
-  const around = [...crops('runt').map(k => C[k].n), ...others('runt')];
-  $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(low(list(around))) : ''}</button>`;
+  const around = [...crops('runt').map(k => low(C[k].n)), ...others('runt').map(low)];
+  $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button>`;
+  if (B[ui.bed].cabin) { $('bed').innerHTML = drawCabin(); return; }
   const id = ui.bed, b = B[id], c = crops(id), own = others(id), fixed = c.length + own.length > 0 && c.every(k => C[k].per), l = get('last-' + id, ''), max = MAXCROPS;
   const bad = c.includes('tomato') && /tomato|potato/.test(l) || (c.includes('chili') || c.includes('potato')) && /potato|tomato|chili/.test(l);
   const near = c.includes('potato') && beds.some(x => crops(x).includes('tomato'));
@@ -170,6 +171,16 @@ function drawBeds() {
    ${covered(id) && c.includes('squash') ? '<p class="warn">Öppna locket på dagen när squashen blommar, så att bina når den.</p>' : ''}
    ${b.out ? '' : `<label class="lab" for="last">Vad växte här 2026</label><select id="last">${[['', 'Inte ifyllt'], ['tomato', 'Tomat'], ['potato', 'Potatis'], ['chili', 'Chili'], ['kale', 'Kål'], ['squash', 'Squash'], ['beans', 'Bönor eller ärtor'], ['roots', 'Morötter eller rödbetor'], ['other', 'Något annat'], ['none', 'Inget']].map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select>`}
    <label class="lab" for="note">${b.out ? 'Anteckningar' : 'Anteckningar för bädden'}</label><textarea id="note" rows="3" maxlength="1500" data-k="note-${id}">${esc(get('note-' + id, ''))}</textarea>`;
+}
+
+/** The cabin has no plants: its jobs for the year and a place to write down what is broken. */
+function drawCabin() {
+  const row = ([id, a, z, t]) => `<li>${get('t-' + id) === true ? '✓ ' : ''}<b>${t}</b>, ${low(MN[a])}${z > a ? ' till ' + low(MN[z]) : ''}</li>`;
+  return `<h3>Stugan</h3>
+   <label class="lab" for="note">Det här behöver fixas</label><textarea id="note" rows="5" maxlength="1500" placeholder="Till exempel: flagnad färg på norra sidan" data-k="note-stuga">${esc(get('note-stuga', ''))}</textarea>
+   <p class="sub">Vill ni bocka av något? Lägg det i Vår lista under I dag.</p>
+   <span class="lab">Varje år</span><ul>${JOBS.filter(j => j[6] === 'cabin').map(row).join('')}</ul>
+   <p class="sub">Uppgifterna bockas av under Månad.</p>`;
 }
 
 /* ---------- Year ---------- */

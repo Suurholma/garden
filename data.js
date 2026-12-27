@@ -30,7 +30,9 @@ export const C={
  oregano:{n:'Oregano',c:'#a06a8c',per:1,sp:30,row:30,h:[d(6,1),d(9,30)],care:['Vill ha sol och ganska mager jord.','Smakar mest precis före blomningen.','Klipp ner de vissna stjälkarna på våren.']},
  rhubarb:{n:'Rabarber',c:'#c2506a',per:1,w:1,sp:100,row:100,h:[d(5,5),d(6,25)],care:['Dra och vrid loss stjälkarna, skär inte.','Sluta skörda omkring midsommar, så att plantan hinner samla kraft.','Ta aldrig alla stjälkar på en gång.','Bladen är giftiga. Ät bara stjälkarna.','Lägg på kompost på våren eller hösten.']},
  raspberry:{n:'Hallon',c:'#b3265e',per:1,w:1,sp:50,row:150,h:[d(7,10),d(8,31)],care:['Sommarhallon: klipp bort skotten som burit frukt efter skörden, och spara årets nya skott.','Hösthallon: klipp ner allt på senhösten eller tidigt på våren.','Bind upp skotten mellan trådar.','Vattna vid torka när bären växer.']},
- bushes:{n:'Bärbuskar',c:'#5c3b6e',per:1,sp:120,row:150,h:[d(7,10),d(8,20)],care:['Beskär på vårvintern innan knopparna sväller, eller på hösten efter skörden.','Ta bort döda grenar och några av de äldsta, så att busken blir luftig.','Svarta vinbär ger mest på unga grenar och tål hårdare beskärning än röda.','Nät över när bären börjar mogna, annars tar fåglarna dem.']}
+ bushes:{n:'Bärbuskar',c:'#5c3b6e',per:1,sp:120,row:150,h:[d(7,10),d(8,20)],care:['Beskär på vårvintern innan knopparna sväller, eller på hösten efter skörden.','Ta bort döda grenar och några av de äldsta, så att busken blir luftig.','Svarta vinbär ger mest på unga grenar och tål hårdare beskärning än röda.','Nät över när bären börjar mogna, annars tar fåglarna dem.']},
+ apple:{n:'Äppelträd',c:'#7fae3c',k:'#10240f',per:1,sp:400,row:400,h:[d(8,20),d(10,10)],care:['Beskär i augusti eller september. Äpple tål också beskärning på vårvintern.','Ta bort döda grenar och grenar som korsar varandra, hellre lite varje år än mycket på en gång.','Gallra frukten om trädet bär mycket, så att grenarna inte knäcks och äpplena inte ruttnar mot varandra.','Plocka upp fallfrukt med larver i.','Sätt limringar runt stammen omkring månadsskiftet augusti och september mot frostfjäril.']},
+ cherry:{n:'Körsbärsträd',c:'#8e1630',per:1,sp:400,row:400,h:[d(7,1),d(8,5)],care:['Beskär efter skörden, i juli till september. Inte på vårvintern, då blöder trädet.','Beskär lätt. Hård beskärning ökar risken för gummiflöde och silverglans.','Välj en torr dag, men inte mitt i en torrperiod.','Nät över innan bären mognar, annars tar fåglarna dem.']}
 };
 
 /* west, south, east, north in metres, tunnel, default crops */
@@ -39,7 +41,8 @@ export const B={
  B01:{r:[10.4,3.75,11.5,5.6],t:1},B02:{r:[11.9,4,12.95,6.1]},B03:{r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spinach','pak','cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni.'},B04:{r:[14.85,4,15.9,6],def:['squash']},
  B05:{r:[10.4,1.45,11.5,3.55],t:1,def:['tomato'],note:'Bara busktomater: locket är lågt.'},B06:{r:[11.9,1.5,12.95,3.65]},B07:{r:[13.4,1.5,14.5,3.6]},B08:{r:[14.85,1.5,15.9,3.6],def:['squash']},
  B09:{r:[9,1.4,10.15,4.25],t:1},B10:{r:[7.4,1.4,8.65,4.9]},B11:{r:[12.1,8.35,16.6,9.2]},
- runt:{n:'Utanför bäddarna',out:1,def:['bushes'],note:'Buskar och annat som växer runt om.'}};             /* not a bed: no size and not on the map */
+ runt:{n:'Utanför bäddarna',out:1,def:['bushes','apple','cherry'],note:'Träd, buskar och annat som växer runt om.'},
+ stuga:{n:'Stugan',out:1,cabin:1}};             /* not a bed: no size and not on the map */
 export const FRAME={x:5.3,y:.4,w:12.1,h:8.8};
 
 /* id, first month, last month, text, tip, date label, crop */
@@ -76,6 +79,19 @@ export const JOBS=[
  ['rha1',5,5,'Sluta skörda rabarber','Så att plantan hinner samla kraft till nästa år.','Omkring midsommar','rhubarb'],
  ['chv1',5,6,'Klipp ner gräslöken','Då kommer nya, mjuka blad.','Efter blomningen','chives'],
  ['ras1',7,8,'Klipp bort hallonskotten som burit frukt','Gäller sommarhallon. Spara årets nya skott.','Efter skörden','raspberry'],
+ ['app1',5,6,'Gallra äpplena','Om det sitter många. Ta bort de minsta och de skadade, så att de andra får plats.','När karten är liten','apple'],
+ ['app2',7,8,'Beskär äppelträdet','Döda grenar och grenar som korsar varandra. Hellre lite varje år.','Augusti eller september','apple'],
+ ['app3',7,8,'Sätt limringar på äppelträdet','Mot frostfjäril. Honorna kryper upp längs stammen på hösten.','Månadsskiftet augusti och september','apple'],
+ ['app4',7,9,'Plocka upp fallfrukten','Särskilt den med larver i, så blir det färre nästa år.','','apple'],
+ ['che1',5,6,'Sätt nät över körsbärsträdet','Om det är litet nog. Kolla nätet ofta, så att ingen fågel fastnar.','Innan bären rodnar','cherry'],
+ ['che2',6,8,'Beskär körsbärsträdet lätt','En torr dag. Vänta inte till vårvintern, då blöder trädet.','Direkt efter skörden','cherry'],
+ ['cab1',2,3,'Gå runt stugan och leta skador','Tak, fönster, fasad, vindskivor och vattenbrädor. Leta efter flagnad färg, sprickor och mjukt trä. Skriv upp felen under Bäddar, Stugan.','Mars eller april','cabin'],
+ ['cab2',3,3,'Slå på vattnet och leta läckor','Om stugan har vatten. Titta på rören innan du öppnar kranen.','När frosten är över','cabin'],
+ ['cab3',3,4,'Testa brandvarnaren','Byt batteri om den är tyst. Titta också till brandsläckaren.','Första besöken','cabin'],
+ ['cab4',4,7,'Laga och måla det som behövs','Skrapa bort lös färg först. Träet ska vara rent och torrt.','Torra dagar','cabin'],
+ ['cab5',9,9,'Stäng av och töm vattnet i stugan','Om stugan har vatten. Vatten som blir kvar fryser och spräcker rören.','Före frosten','cabin'],
+ ['cab6',9,10,'Rensa hängrännor och stuprör','Annars rinner vattnet över och fryser.','När löven har fallit','cabin'],
+ ['cab7',9,10,'Stäng stugan för vintern','Ta hem mat och sånt som inte tål frost. Kolla fönster, dörr och lås.','Sista besöket','cabin'],
  ['weed',3,3,'Rensa bäddarna och lägg på kompost','Många bäddar var fulla av gräs i december. Få med rötterna.'],
  ['oni1',2,3,'Starta sättlök i små krukor','','15 mars till 5 april','onion'],
  ['oni2',3,4,'Plantera ut löken','När blasten är 10 cm.','20 apr till 10 maj','onion'],
