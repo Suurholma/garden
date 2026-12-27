@@ -21,7 +21,16 @@ export const C={
  onion:{n:'Lök',c:'#b98a4a',k:'#1a0f00',sp:15,row:10,i:[d(3,15),d(4,5)],p:[d(4,20),d(5,10)],h:[d(8,1),d(8,31)],care:['Köp sättlök. Tryck ner varje lök till två tredjedelar.','Starta i små krukor i slutet av mars och plantera ut när blasten är 10 cm.','15 cm avstånd, i förskjutna rader med 10 cm mellan. De behöver inte avhärdas.','Ta upp dem medan blasten fortfarande är grön, torka en dag ute och häng sedan upp dem.']},
  potato:{n:'Potatis',c:'#8d6b3f',sp:35,row:30,b:[d(4,15),d(5,15)],h:[d(7,1),d(9,15)],care:['Låt sättpotatisen gro ljust och svalt först.','Sätt 20 cm djupt med 35 till 40 cm avstånd och 30 cm mellan förskjutna rader.','Under lock kan du börja i mitten av april, ute i maj. Frost dödar blasten, så täck kalla nätter.','Håll den borta från tomaterna. De delar bladmögel.','Går också bra i krukor på 30 till 35 liter, två i varje.']},
  wsalad:{n:'Vintersallad',c:'#7fae9b',k:'#0c1a14',sp:15,row:15,i:[d(8,15),d(8,31)],p:[d(9,20),d(10,10)],h:[d(10,20),d(12,31)],care:['Vintersallat, mizuna, vinterportlak och bladgrönt som tål kyla. Så 1 cm djupt i små krukor.','Plantera i växthuset när tomaterna är borta.','Den växer knappt från mitten av oktober till slutet av februari, så den måste vara stor nog innan dess.','Plocka några yttre blad från varje planta. Lägg fiberduk över när det är riktigt kallt på natten.','Den växer igen på våren, tills den blommar i mars eller april.']},
- garlic:{n:'Vitlök',c:'#cfc6e6',k:'#1b1530',sp:12,row:30,p:[d(10,10),d(11,10)],care:['Sätt lösa klyftor i oktober för skörd i juli eller augusti 2028.','Ungefär 5 cm djupt med 10 till 15 cm avstånd.','Den ruttnar i stående vatten, så välj en bädd som dränerar bra.','Ingen färsk gödsel.']}
+ garlic:{n:'Vitlök',c:'#cfc6e6',k:'#1b1530',sp:12,row:30,p:[d(10,10),d(11,10)],care:['Sätt lösa klyftor i oktober för skörd i juli eller augusti 2028.','Ungefär 5 cm djupt med 10 till 15 cm avstånd.','Den ruttnar i stående vatten, så välj en bädd som dränerar bra.','Ingen färsk gödsel.']},
+/* per: stays in place year after year. w: thirsty enough to count in the watering advice. */
+ straw:{n:'Jordgubbar',c:'#d42a45',per:1,w:1,sp:35,row:60,h:[d(6,15),d(7,31)],care:['Ger mest år två och tre. Många byter ut plantorna efter ungefär fem år.','Täck blommorna med fiberduk om det blir frost. Plantorna ska vara torra när duken läggs på.','Vattna vid torka, särskilt när bären växer.','Lägg halm under bären och nät över innan de rodnar.','Klipp bort de gamla bladen efter skörden, men spara mitten av plantan.','Klipp bort revorna, eller låt några rota sig till nya plantor.']},
+ chives:{n:'Gräslök',c:'#8a6bbf',per:1,sp:25,row:25,h:[d(4,20),d(10,1)],care:['Klipp några centimeter över jorden, så kommer nya blad.','Klipp ner den efter blomningen. Blommorna går att äta.','Dela plantan på våren när den blivit tät, ungefär vart tredje år.']},
+ mint:{n:'Mynta',c:'#3f9b7a',per:1,sp:40,row:40,h:[d(5,20),d(9,30)],care:['Sprider sig kraftigt med utlöpare. Håll den i en kruka, gärna nergrävd i bädden.','Klipp ofta, så blir den tätare.','Klipp ner den när den börjar blomma.']},
+ thyme:{n:'Timjan',c:'#7d8f5a',per:1,sp:25,row:25,h:[d(5,15),d(10,15)],care:['Vill ha sol och jord som dränerar bra. Vattna sparsamt.','Klipp lätt efter blomningen, men inte ner i det träiga.']},
+ oregano:{n:'Oregano',c:'#a06a8c',per:1,sp:30,row:30,h:[d(6,1),d(9,30)],care:['Vill ha sol och ganska mager jord.','Smakar mest precis före blomningen.','Klipp ner de vissna stjälkarna på våren.']},
+ rhubarb:{n:'Rabarber',c:'#c2506a',per:1,w:1,sp:100,row:100,h:[d(5,5),d(6,25)],care:['Dra och vrid loss stjälkarna, skär inte.','Sluta skörda omkring midsommar, så att plantan hinner samla kraft.','Ta aldrig alla stjälkar på en gång.','Bladen är giftiga. Ät bara stjälkarna.','Lägg på kompost på våren eller hösten.']},
+ raspberry:{n:'Hallon',c:'#b3265e',per:1,w:1,sp:50,row:150,h:[d(7,10),d(8,31)],care:['Sommarhallon: klipp bort skotten som burit frukt efter skörden, och spara årets nya skott.','Hösthallon: klipp ner allt på senhösten eller tidigt på våren.','Bind upp skotten mellan trådar.','Vattna vid torka när bären växer.']},
+ bushes:{n:'Bärbuskar',c:'#5c3b6e',per:1,sp:120,row:150,h:[d(7,10),d(8,20)],care:['Beskär på vårvintern innan knopparna sväller, eller på hösten efter skörden.','Ta bort döda grenar och några av de äldsta, så att busken blir luftig.','Svarta vinbär ger mest på unga grenar och tål hårdare beskärning än röda.','Nät över när bären börjar mogna, annars tar fåglarna dem.']}
 };
 
 /* west, south, east, north in metres, tunnel, default crops */
@@ -29,7 +38,8 @@ export const B={
  greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],def:['chili','tomato','wsalad'],note:'Plats för ungefär 5 chili på ena sidan och 4 tomater på andra, med en gång emellan. Vintersalladen tar över när de är borta. Bevattningen passar bra här: 9 plantor, och inget regn kommer in.'},
  B01:{r:[10.4,3.75,11.5,5.6],t:1},B02:{r:[11.9,4,12.95,6.1]},B03:{r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spinach','pak','cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni.'},B04:{r:[14.85,4,15.9,6],def:['squash']},
  B05:{r:[10.4,1.45,11.5,3.55],t:1,def:['tomato'],note:'Bara busktomater: locket är lågt.'},B06:{r:[11.9,1.5,12.95,3.65]},B07:{r:[13.4,1.5,14.5,3.6]},B08:{r:[14.85,1.5,15.9,3.6],def:['squash']},
- B09:{r:[9,1.4,10.15,4.25],t:1},B11:{r:[12.1,8.35,16.6,9.2]}};
+ B09:{r:[9,1.4,10.15,4.25],t:1},B10:{r:[7.4,1.4,8.65,4.9]},B11:{r:[12.1,8.35,16.6,9.2]},
+ runt:{n:'Utanför bäddarna',out:1,def:['bushes'],note:'Buskar och annat som växer runt om.'}};             /* not a bed: no size and not on the map */
 export const FRAME={x:5.3,y:.4,w:12.1,h:8.8};
 
 /* id, first month, last month, text, tip, date label, crop */
@@ -58,6 +68,14 @@ export const JOBS=[
  ['bld',2,3,'Bygg locken till B09, B05 och B01','När locket på B03 har fungerat några veckor. Ändra först det som störde dig.','Före maj'],
  ['water',2,3,'Se efter om vatten blir stående söder om bäddarna','Många grödor klarar blöta rötter dåligt. Står det kvar i flera dagar, välj en annan bädd för den grödan.'],
  ['mail',3,3,'Slå på frostmejlen igen','På GitHub: Actions, Frostvarning. Den stänger av sig själv efter 60 dagar utan ändringar. Kör den en gång för hand och se att ett testmejl kommer.','Före första planteringen'],
+ ['bus1',1,2,'Beskär bärbuskarna','Ta bort döda grenar och några av de äldsta.','Innan knopparna sväller','bushes'],
+ ['str1',3,3,'Rensa jordgubbarna','Ta bort vissna blad och ogräs, och lägg lite kompost mellan plantorna.','April','straw'],
+ ['str2',4,5,'Ha fiberduk redo till jordgubbsblommorna','Frost under blomningen tar bären. Täck på kvällen och ta av duken på dagen.','När de blommar','straw'],
+ ['str3',5,5,'Lägg halm och nät hos jordgubbarna','Innan bären rodnar.','Juni','straw'],
+ ['str4',6,7,'Klipp bort de gamla jordgubbsbladen','Spara mitten av plantan. Ta bort revorna eller låt några rota sig.','Efter sista skörden','straw'],
+ ['rha1',5,5,'Sluta skörda rabarber','Så att plantan hinner samla kraft till nästa år.','Omkring midsommar','rhubarb'],
+ ['chv1',5,6,'Klipp ner gräslöken','Då kommer nya, mjuka blad.','Efter blomningen','chives'],
+ ['ras1',7,8,'Klipp bort hallonskotten som burit frukt','Gäller sommarhallon. Spara årets nya skott.','Efter skörden','raspberry'],
  ['weed',3,3,'Rensa bäddarna och lägg på kompost','Många bäddar var fulla av gräs i december. Få med rötterna.'],
  ['oni1',2,3,'Starta sättlök i små krukor','','15 mars till 5 april','onion'],
  ['oni2',3,4,'Plantera ut löken','När blasten är 10 cm.','20 apr till 10 maj','onion'],
@@ -85,7 +103,7 @@ export const JOBS=[
  ['wat2',9,9,'Töm bevattningen och ta in den','Vatten som blir kvar fryser och spräcker den.','Före frosten'],
  ['cane',5,5,'Sätt upp käppar och snören','Till höga tomater, klätterbönor och stora chiliplantor.'],
  ['shake',6,7,'Skaka tomatblommorna i växthuset','Öppna luckor släpper in insekter. En knackning på öppna blommor hjälper också.','','tomato'],
- ['bush',6,6,'Sätt nät över krusbär och vinbär innan de mognar','Fåglarna hittar dem först.'],
+ ['bush',6,6,'Sätt nät över krusbär och vinbär innan de mognar','Fåglarna hittar dem först.','','bushes'],
  ['stop',7,7,'Toppa de höga tomaterna','Fyra klasar ute, sju i växthuset.','Början av augusti','tomato'],
  ['oni3',7,7,'Ta upp och torka löken','Medan blasten fortfarande är grön, en torr dag.','Augusti','onion'],
  ['pak2',6,6,'Så pak choi igen för hösten','I små krukor. Den planteras ut efter löken, i slutet av juli eller början av augusti, med 25 cm avstånd.','1 till 15 juli','pak'],
