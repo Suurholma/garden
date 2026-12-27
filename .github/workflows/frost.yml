@@ -1,0 +1,23 @@
+name: Frost warning
+on:
+  schedule:
+    - cron: "17 11 * * *"   # 11:17 UTC, about 13:17 in summer
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+jobs:
+  frost:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: check
+        run: node tools/frost.mjs
+      - name: Open an issue, so that GitHub sends an e-mail
+        if: steps.check.outputs.title != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.check.outputs.title }}
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "Cover tender plants with fleece before sunset, or bring them in. Based on SMHI's forecast."

@@ -1,0 +1,74 @@
+/* Run: node --test tests/*.mjs */
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { sunMm, et0, balance, water, warnings, frostLevel, toDays, local, addDays, gap, ZONES } from '../advice.js';
+const plan = { tender: [], indoors: [], blight: false, covers: false, seedlings: false };
+const days = (from, n, o = {}) => Array.from({ length: n }, (_, i) => ({ date: addDays(from, i), tmin: 12, tmax: 24, rain: 0, ...o }));
+const at = s => Date.parse(s);
+
+test('sunshine matches the FAO-56 example (3 September, 20 S: 32.2 MJ, 13.1 mm)', () => {
+  assert.ok(Math.abs(sunMm('2026-09-03', -20) - 13.1) < .15, String(sunMm('2026-09-03', -20)));
+});
+test('evaporation: near nothing in winter, 3 to 6 mm on a warm July day', () => {
+  assert.ok(et0('2027-01-10', -2, 2) < .5); const e = et0('2027-07-10', 13, 25); assert.ok(e > 3 && e < 6, String(e));
+});
+test('Swedish dates also hold at midnight and at summer time', () => {
+  assert.equal(local(at('2027-07-01T22:30:00Z')).date, '2027-07-02'); assert.equal(local(at('2027-01-01T22:30:00Z')).date, '2027-01-01');
+  assert.equal(addDays('2027-03-27', 2), '2027-03-29'); assert.equal(gap('2027-10-30', '2027-11-01'), 2);
+});
+test('dry July days empty the bed, watering refills it, damp halves it', () => {
+  const D = days('2027-07-01', 6), end = (z, l) => balance(z, D, l).at(-1).dry;
+  assert.ok(end('open', []) > ZONES.open.limit);
+  assert.ok(end('open', [{ what: 'watered', at: at('2027-07-06T18:00:00Z') }]) < 1);
+  assert.ok(end('open', [{ what: 'damp', at: at('2027-07-06T18:00:00Z') }]) <= ZONES.open.limit * .5 + 1);
+});
+test('rain counts outdoors only', () => {
+  const D = days('2027-07-01', 5, { rain: 8 });
+  assert.equal(balance('open', D, []).at(-1).dry, 0); assert.ok(balance('greenhouse', D, []).at(-1).dry > 10);
+});
+test('advice: now, wait for rain, and ok after watering', () => {
+  const now = at('2027-07-06T16:00:00Z'), D = days('2027-07-03', 7);   // about 17 mm dry
+  assert.equal(water('open', D, [], now, 4).state, 'now');
+  const wet = D.map(d => d.date === '2027-07-07' ? { ...d, rain: 25 } : d);
+  assert.equal(water('open', wet, [], now).state, 'wait'); assert.equal(water('greenhouse', wet, [], now).state, 'now');
+  assert.notEqual(water('open', D, [{ what: 'watered', at: now - 36e5 }], now).state, 'now');
+  assert.equal(water('open', [], [], now).state, 'unknown');
+});
+test('a forgotten bed never asks for more than twice the limit', () => {
+  const D = days('2027-05-10', 62), now = at('2027-07-06T16:00:00Z');
+  for (const z in ZONES) assert.ok(water(z, D, [], now, 5).mm <= ZONES[z].limit * 2, z);
+});
+test('a mild frost tonight does not hide a hard one tomorrow', () => {
+  const now = Date.parse('2027-05-20T10:00:00Z'), day = (n, t) => ({ date: addDays('2027-05-20', n), tmin: 5, tmax: 12, rain: 0, night: { t, cloud: 8, wind: 5 } });
+  const W = warnings([day(0, 2), day(1, -3)], now, { tender: ['tomato'], indoors: [], blight: false, seedlings: false }).filter(w => w.id === 'frost');
+  assert.deepEqual(W.map(w => w.level), ['red', 'amber']);
+});
+test('rain before the cover went on still counts', () => {
+  const now = Date.parse('2027-05-20T14:00:00Z'), D = Array.from({ length: 23 }, (_, i) => ({ date: addDays('2027-05-01', i), tmin: 8, tmax: 17, rain: i < 19 ? 5 : 0 }));
+  assert.equal(water('covered', D, [], now, 2).state, 'now');
+  assert.equal(water('covered', D, [], now, 2, Date.parse('2027-05-20T08:00:00Z')).state, 'ok');
+});
+test('frost in the night already under way is shown', () => {
+  const day = (n, t) => ({ date: addDays('2027-05-20', n), tmin: 5, tmax: 12, rain: 0, night: { t, cloud: 8, wind: 5 } }), D = [day(-1, -1), day(0, 8)];
+  const f = iso => warnings(D, Date.parse(iso), { tender: ['tomato'], indoors: [], blight: false, seedlings: false }).filter(w => w.id === 'frost');
+  assert.match(f('2027-05-20T01:00:00Z')[0].title, /^Right now: frost/); assert.equal(f('2027-05-20T10:00:00Z').length, 0);
+});
+test('frost levels', () => {
+  assert.equal(frostLevel(-1), 'frost'); assert.equal(frostLevel(0), 'frost'); assert.equal(frostLevel(2, 8, 9), 'risk');
+  assert.equal(frostLevel(3.5, 1, 1), 'risk'); assert.equal(frostLevel(3.5, 8, 1), null); assert.equal(frostLevel(5, 0, 0), null);
+});
+test('warnings: frost names the plants, wind and blight follow their limits', () => {
+  const now = at('2027-06-02T10:00:00Z'), D = days('2027-06-02', 3).map((d, i) => ({ ...d, tmax: 16, night: { t: i ? 8 : -1, cloud: 0, wind: 1 }, gust: i === 1 ? 22 : 5 }));
+  const W = warnings(D, now, { ...plan, tender: ['Tomato', 'Squash'] });
+  assert.equal(W[0].level, 'red'); assert.match(W.find(w => w.id === 'frost').text, /Tomato and Squash/); assert.equal(W.find(w => w.id === 'wind').level, 'red');
+  const wet = days('2027-07-02', 3, { tmin: 12, wet: 7 });
+  assert.ok(warnings(wet, at('2027-07-02T10:00:00Z'), { ...plan, blight: true }).some(w => w.id === 'blight'));
+  assert.ok(!warnings(wet, at('2027-07-02T10:00:00Z'), plan).some(w => w.id === 'blight'));
+});
+test('SMHI data: missing days are filled, missing values skipped, broken parts tolerated', () => {
+  const now = at('2027-07-06T10:00:00Z'), step = h => ({ time: new Date(now + h * 36e5).toISOString(), intervalParametersStartTime: new Date(now + (h - 1) * 36e5).toISOString(), data: { air_temperature: 15 + (h % 24) / 4, precipitation_amount_mean: .1, relative_humidity: 95, wind_speed_of_gust: 9999, wind_speed: 2, cloud_area_fraction: 1, precipitation_frozen_part: 0 } });
+  const raw = { fc: { timeSeries: Array.from({ length: 60 }, (_, i) => step(i + 1)) }, rain: { value: [{ ref: '2027-07-02', value: '3' }, { ref: '2027-07-05', value: '1' }] }, tmin: { value: [{ ref: '2027-07-02', value: '10' }] }, tmax: null, hour: { value: [{ date: now, value: '0.4' }] } };
+  const D = toDays(raw, now); D.slice(1).forEach((d, i) => assert.equal(gap(D[i].date, d.date), 1));
+  assert.ok(D.every(d => Number.isFinite(d.tmin) && Number.isFinite(d.tmax) && Number.isFinite(d.rain))); assert.equal(D.find(d => d.date === '2027-07-06').rainSoFar, .4);
+  assert.equal(D.find(d => d.date === '2027-07-07').gust, 0); assert.ok(D.find(d => d.date === '2027-07-06').night);
+  assert.deepEqual(toDays({}, now), []);
+});

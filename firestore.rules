@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // A garden is opened by knowing its code (the document id). Nobody can list the codes.
+    // New gardens can only be made by hand in the Firebase console.
+    function inGarden(g) {
+      return request.auth != null && exists(/databases/$(db)/documents/gardens/$(g));
+    }
+    function name(x) { return x is string && x.size() > 0 && x.size() <= 30; }
+    function time(x) { return x is int && x > 1700000000000 && x < request.time.toMillis() + 86400000; }
+
+    match /gardens/{g} {
+      allow get: if request.auth != null;
+      allow list, write: if false;
+
+      match /kv/{key} {
+        allow read: if inGarden(g);
+        allow create, update: if inGarden(g) && key.size() <= 40
+          && request.resource.data.keys().hasOnly(['v', 'by', 'at'])
+          && (request.resource.data.v is bool || (request.resource.data.v is string && request.resource.data.v.size() <= 2000))
+          && name(request.resource.data.by) && time(request.resource.data.at);
+        allow delete: if false;
+      }
+      match /log/{id} {
+        allow read, delete: if inGarden(g);
+        allow create: if inGarden(g) && id.size() <= 40
+          && request.resource.data.keys().hasOnly(['type', 'what', 'n', 'by', 'at'])
+          && request.resource.data.type in ['water', 'round', 'kg', 'visit']
+          && request.resource.data.what is string && request.resource.data.what.size() <= 40
+          && (!('n' in request.resource.data) || (request.resource.data.n is number && request.resource.data.n > 0 && request.resource.data.n < 1000))
+          && name(request.resource.data.by) && time(request.resource.data.at);
+        allow update: if false;
+      }
+    }
+  }
+}
