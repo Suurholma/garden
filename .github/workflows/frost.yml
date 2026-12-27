@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - id: check
+        env:
+          TEST: ${{ github.event_name == 'workflow_dispatch' && 'yes' || 'no' }}
         run: node tools/frost.mjs
       - name: Open an issue, so that GitHub sends an e-mail
         if: steps.check.outputs.title != ''

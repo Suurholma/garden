@@ -180,7 +180,7 @@ function drawBuild() {
 const DRAW = { today: drawToday, month: drawMonth, beds: drawBeds, year: drawYear, crops: drawCrops, build: drawBuild };
 const SAY = { local: 'Only on this phone', full: 'This phone could not save', waiting: 'Waiting for signal', offline: 'No signal, showing saved copy', synced: 'Shared', denied: 'No access to this garden', quota: 'Daily limit reached, saved on this phone', error: 'Could not sync', joining: 'Connecting' };
 let wantDraw = false, holdUntil = 0;
-const typing = () => document.activeElement?.matches?.('textarea,input[type=text],select');
+const typing = () => document.activeElement?.matches?.('main textarea,main input[type=text],main select');   // the name and code box is never redrawn, so it need not wait
 function draw() {
   const s = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'winter', 'winter'];
   document.documentElement.dataset.s = s[ui.tab === 'month' ? ui.m : planMonth()];
@@ -279,7 +279,7 @@ async function connect(code, { known = false, move = false } = {}) {
       localStorage.removeItem(LOCAL);
     }
   }); } catch (x) { newState(before); throw x; }
-  const wait = store; store = next; wait?.handOver?.(next); wait?.close();
+  const wait = store; store = next; if (code === ui.code) wait?.handOver?.(next); wait?.close();   // waiting taps belong to the garden they were made in
 }
 $('joinform').addEventListener('submit', async e => {
   e.preventDefault(); const name = $('jname').value.trim().slice(0, 30), code = cleanCode($('jcode').value);
@@ -293,6 +293,7 @@ $('joinform').addEventListener('submit', async e => {
   $('jgo').disabled = false;
 });
 $('jclose').addEventListener('click', () => $('join').close());
+$('join').addEventListener('close', () => refresh());
 $('jleave').addEventListener('click', () => { ui.code = ''; keep(); store.close(); $('join').close(); store = openLocal(changed, newState); toast('This phone has left the shared garden. Nothing was removed there.'); });
 $('jshare').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '#g=' + ui.code;

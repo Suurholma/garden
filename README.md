@@ -24,7 +24,7 @@ Stay on the free plan (Spark). It needs no payment card. If the daily limit is r
 ### 2. GitHub
 1. Make a new **public** repository and put everything in this folder in it.
 2. **Settings**, **Pages**: deploy from the branch `main`, folder `/ (root)`. The address appears there after a minute or two.
-3. For frost e-mails: open the **Actions** tab and turn workflows on. Run **Frost warning** once by hand to see that it works. Then choose **Watch**, **Custom**, **Issues** on the repository, and check that e-mail is on under **Watching** in your GitHub notification settings. The colony neighbour can do the same with an own GitHub account.
+3. For frost e-mails: open the **Actions** tab and turn workflows on. Run **Frost warning** once by hand: that always makes a test message, in any season. Then choose **Watch**, **Custom**, **Issues** on the repository, and check that e-mail is on under **Watching** in your GitHub notification settings. The colony neighbour can do the same with an own GitHub account.
 
 GitHub switches off the daily frost check after 60 days without changes in the repository. It sends an e-mail first. Turn it on again under Actions. Do that every April.
 
@@ -43,6 +43,6 @@ In Firestore, make a new document in `gardens` with Auto-ID, and use that code o
 - The frost limits are a cautious rule of our own, not an official warning. In old spring data from Landvetter the forecast limits caught 104 of 111 frost nights. That test used measured temperatures, not forecasts, so expect some more misses.
 
 ## Testing
-- `node --test tests/advice.test.mjs` checks the weather and watering rules.
+- `node --test tests/advice.test.mjs` checks the weather and watering rules, and `tests/sw.test.mjs` the offline copy.
 - `node tests/dev-server.mjs` opens the app on this computer with made-up weather and a stand-in for Firebase. It does not test the real rules.
 - `node tests/live-server.mjs` opens the app on this computer with the real Firebase project and real weather.

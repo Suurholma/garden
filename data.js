@@ -57,6 +57,7 @@ export const JOBS=[
  ['kal1',2,3,'Sow kale indoors','','15 Mar to 20 Apr','kale'],
  ['bld',2,3,'Build the lids for B09, B05 and B01','Once the one on B03 has worked for a few weeks. Change what annoyed you first.','Before May'],
  ['water',2,3,'Look for standing water south of the beds','Many crops do badly with wet roots. If it stays for days, pick another bed for that crop.'],
+ ['mail',3,3,'Turn the frost e-mails on again','On GitHub: Actions, Frost warning. It switches itself off after 60 quiet days. Run it once by hand and see that a test e-mail comes.','Before 15 April'],
  ['weed',3,3,'Weed the beds and add compost','Many beds were full of grass in December. Get the roots out.'],
  ['oni1',2,3,'Start onion sets in small pots','','15 March to 5 April','onion'],
  ['oni2',3,4,'Plant out the onions','When the leaves are 10 cm tall.','20 Apr to 10 May','onion'],

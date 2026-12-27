@@ -9,7 +9,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
   if (u.origin === location.origin) e.respondWith((async () => {
     const saved = await caches.match(e.request, { ignoreSearch: true });
-    const net = fetch(e.request, { cache: 'no-cache' }).then(r => save(e.request, r));
+    const net = fetch(e.request, { cache: 'no-cache' }).then(r => r.ok || !saved ? save(e.request, r) : saved);   // an error page never replaces a working copy
     if (!saved) return net.catch(() => caches.match('./'));
     net.catch(() => {});                                                // weak signal at the garden: wait 3 seconds, then show the saved copy
     return Promise.race([net.catch(() => saved), new Promise(r => setTimeout(r, 3000, saved))]);
