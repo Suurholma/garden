@@ -34,6 +34,9 @@ const others = b => String(get('other-' + b, '')).split(',').map(x => x.trim().s
 const place = b => B[b].n ? low(B[b].n) : b, cropName = k => Object.hasOwn(C, k) ? C[k].n : k.startsWith('x:') ? k.slice(2) : '';
 const used = () => new Set(Object.keys(B).flatMap(crops));
 const covered = b => get('cov-' + b, false) === true;
+/** The tunnel on a bed: none, plan (not built yet), open or on (closed). Until somebody has chosen, it follows the build list and its ticks. */
+const LID = { none: 'Ingen tunnel', plan: 'Planerad', open: 'Byggd, öppen', on: 'Byggd, stängd' };
+const lid = b => { if (covered(b)) return 'on'; const v = get('lid-' + b, ''); return ['none', 'plan', 'open'].includes(v) ? v : !TB.includes(b) ? 'none' : done(b === 'B03' ? 'cov3' : 'bld') ? 'open' : 'plan'; };
 /** Position in the garden year: 0 is 1 January 2027, 11.9 is late December. Negative before that. */
 const pos = (ms = Date.now()) => { const [y, m, dd] = local(ms).date.split('-').map(Number); return (y - YEAR) * 12 + d(m, dd); };
 const planMonth = () => Math.max(0, Math.min(11, Math.floor(pos())));
@@ -54,7 +57,7 @@ const beds = Object.keys(B).filter(b => b !== 'greenhouse' && !B[b].out);
 function plan() {
   const out = k => beds.some(b => crops(b).includes(k)) && growing(k, pos(), k === 'potato' ? .7 : 0), P = planted(done), name = k => low(C[k].n);
   return {
-    any: P.any, tender: P.tender.map(name), indoors: P.indoors.map(name), salad: done('ws2'), lids: done('cov3') || done('bld'), blight: ['potato', 'tomato'].some(out)
+    any: P.any, tender: P.tender.map(name), indoors: P.indoors.map(name), salad: done('ws2'), lids: beds.some(b => ['open', 'on'].includes(lid(b))), blight: ['potato', 'tomato'].some(out)
   };
 }
 /** The places that have something growing now, with their size. */
@@ -144,15 +147,29 @@ function drawMonth() {
 
 /* ---------- Beds ---------- */
 function fit(b, k, share) { const [w, l] = cm(b).slice().sort((a, c) => a - c), c = C[k]; return Math.max(1, Math.floor(w / c.row + .15)) * Math.max(1, Math.floor(l / share / c.sp + .15)); }
+/** What the bed holds after a reset: the plan's crops, and the perennials that already stand there. */
+const suggested = b => [...crops(b).filter(k => C[k].per), ...(B[b].def || [])];
+const same = b => suggested(b).slice().sort().join() === crops(b).slice().sort().join();
+function reset(list) {
+  const was = list.filter(b => !same(b)).map(b => [b, crops(b).join(',')]);
+  if (!was.length) return toast('Bäddarna följer redan förslaget.');
+  for (const [b] of was) put('crop-' + b, suggested(b).join(','));
+  toast(`Återställt: ${was.map(([b]) => place(b)).join(', ')}.`, [['Ångra', () => { for (const [b, v] of was) put('crop-' + b, v); }]]);
+}
+/** The bed seen from its short end. */
+function drawLid(s) {
+  const c = s === 'plan' ? 'stroke-dasharray="5 5" opacity=".7"' : '', arch = `<path d="M22 62V56A48 40 0 0 1 118 56V62Z" fill="${s === 'on' ? 'rgba(190,225,245,.35)' : 'none'}" stroke="currentColor" stroke-width="3" ${c}/>`;
+  return `<svg ${s === 'open' ? 'viewBox="-12 -34 150 126" width="150" height="126"' : 'viewBox="0 0 150 92" width="150" height="92"'} role="img" aria-label="${LID[s]}" style="display:block;margin:4px 0 8px">${s === 'none' ? '' : s === 'open' ? `<g transform="rotate(-62 22 62)">${arch}</g>` : arch}<rect x="20" y="63" width="100" height="24" fill="#5a3d28" stroke="#a87b4f" stroke-width="3"/></svg>`;
+}
 function drawBeds() {
   const F = FRAME, at = ([w, a, e, n]) => `left:${(w - F.x) / F.w * 100}%;bottom:${(a - F.y) / F.h * 100}%;width:${(e - w) / F.w * 100}%;height:${(n - a) / F.h * 100}%`;
   $('title').textContent = 'Bäddar'; $('who').textContent = 'Tryck på en bädd för att ändra';
   $('map').innerHTML = Object.entries(B).filter(([, b]) => !b.out).map(([id, b]) => {
     const c = crops(id), o = others(id), a = c.map(k => C[k].c), bg = a.length > 1 ? `linear-gradient(90deg,${a.map((x, i) => `${x} ${i / a.length * 100}% ${(i + 1) / a.length * 100}%`).join(',')})` : a[0] || (o.length ? '#3f6e3a' : '');
-    return `<button data-b="${id}" class="${b.in ? 'gh ' : ''}${covered(id) ? 't ' : ''}${a.length > 1 ? 'two' : ''}" aria-pressed="${id === ui.bed}" aria-label="${b.n || id}: ${esc(list([...c.map(k => C[k].n), ...o])) || 'ledig'}" style="${at(b.r)};${bg ? '--c:' + bg : ''};--k:${c.length === 1 && C[c[0]].k || '#fff'}">${b.n ? 'Växt&shy;hus' : id}</button>`;
+    return `<button data-b="${id}" class="${b.in ? 'gh ' : ''}${b.in ? '' : 'l-' + lid(id) + ' '}${a.length > 1 ? 'two' : ''}" aria-pressed="${id === ui.bed}" aria-label="${b.n || id}: ${esc(list([...c.map(k => C[k].n), ...o])) || 'ledig'}${b.in || lid(id) === 'none' ? '' : '. Tunnel: ' + low(LID[lid(id)])}" style="${at(b.r)};${bg ? '--c:' + bg : ''};--k:${c.length === 1 && C[c[0]].k || '#fff'}">${b.n ? 'Växt&shy;hus' : `<b>${id}</b>`}</button>`;
   }).join('') + `<span style="${at([8.9, 6.05, 9.7, 7.35])}">Box</span>`;
   const around = [...crops('runt').map(k => low(C[k].n)), ...others('runt').map(low)];
-  $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button>`;
+  $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button> <button class="plain" data-reset="1">Återställ alla bäddar till förslaget</button>`;
   if (B[ui.bed].cabin) { $('bed').innerHTML = drawCabin(); return; }
   const id = ui.bed, b = B[id], c = crops(id), own = others(id), fixed = c.length + own.length > 0 && c.every(k => C[k].per), l = get('last-' + id, ''), max = MAXCROPS;
   const bad = c.includes('tomato') && /tomato|potato/.test(l) || (c.includes('chili') || c.includes('potato')) && /potato|tomato|chili/.test(l);
@@ -163,9 +180,10 @@ function drawBeds() {
    <div id="pick"><span class="lab">Står kvar år efter år</span><div class="chips">${chip(true)}</div>
    <span class="lab">Sås eller planteras varje år, upp till ${max} sorter</span><div class="chips">${chip(false)}</div></div>
    <label class="lab" for="other">Annat som växer här</label><input type="text" id="other" maxlength="300" autocomplete="off" placeholder="Till exempel: dragon, kronärtskocka" data-k="other-${id}" value="${esc(get('other-' + id, ''))}"><p class="sub">Skriv ett kommatecken mellan varje växt.</p>
+   ${b.out ? '' : `<p class="sub">Förslag: ${low(list((b.def || []).map(k => low(C[k].n)))) || 'inget, bädden är ledig'}.</p>${same(id) ? '' : '<button class="plain" data-reset="1">Återställ bädden till förslaget</button>'}`}
    ${annual.length && b.r && !b.in ? `<p>${annual.map(k => `<b>${C[k].n}:</b> plats för ungefär ${fit(id, k, b.cover ? (k === 'cucumber' ? 1 : early) : annual.length)} plantor, ${dec(C[k].sp)} cm mellan plantorna och ${C[k].row} cm mellan raderna.`).join('<br>')}</p>` : ''}
    ${b.out ? '' : b.in ? `<span class="lab">Var växer plantorna?</span><div class="chips"><button data-pots="" aria-pressed="${!get('gh-pots', false)}">I jorden</button><button data-pots="1" aria-pressed="${get('gh-pots', false) === true}">I krukor</button></div>`
-     : `<span class="lab">Är locket på nu?</span><div class="chips"><button data-cov="1" aria-pressed="${covered(id)}">Ja, regnet når inte dit</button><button data-cov="" aria-pressed="${!covered(id)}">Nej</button></div>`}
+     : `<span class="lab">Tunnel med lock</span>${drawLid(lid(id))}<div class="chips">${Object.entries(LID).map(([k, t]) => `<button data-lid="${k}" aria-pressed="${lid(id) === k}">${t}</button>`).join('')}</div>${covered(id) ? '<p class="sub">Regnet når inte dit, så bädden får egna vattningsråd.</p>' : ''}`}
    ${near ? '<p class="warn">Du odlar också tomater ute. Sätt potatisen så långt från dem som möjligt, eller i krukor, på grund av bladmögel.</p>' : ''}
    ${bad ? '<p class="warn">Tomat, chili och potatis delar sjukdomar. Välj en annan bädd, eller byt jord om det är växthuset.</p>' : ''}
    ${covered(id) && c.includes('squash') ? '<p class="warn">Öppna locket på dagen när squashen blommar, så att bina når den.</p>' : ''}
@@ -276,9 +294,13 @@ function addTodo() {
 $('todoaddb').addEventListener('click', addTodo); $('newtodo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTodo(); } });
 on('todolist', (b, s) => { if (!s.del) return; const k = 'todo-' + s.del, was = get(k, ''); put(k, ''); toast('Borttaget.', [['Ångra', () => put(k, was)]]); });
 on('visit', () => { const day = local(Date.now()).date, mine = entries('visit').find(e => e.what === day && e.by === ui.name); if (mine) store.remove(mine.id); else if (!ui.name) openJoin(); else store.add(entry('visit', day)); });
-on('map', (b, s) => { ui.bed = s.b; draw(); }); on('around', (b, s) => { ui.bed = s.b; draw(); });
+on('map', (b, s) => { ui.bed = s.b; draw(); }); on('around', (b, s) => { if (s.reset) return reset(beds.concat('greenhouse').filter(x => !others(x).length && !crops(x).some(k => C[k].per))); ui.bed = s.b; draw(); });
 on('bed', (b, s) => {
-  if ('cov' in s) return put('cov-' + ui.bed, !!s.cov);
+  if (s.reset) return reset([ui.bed]);
+  if (s.lid) {                                                     // cov also tells since when the rain is kept out, so write it only when it changes
+    if (covered(ui.bed) !== (s.lid === 'on')) put('cov-' + ui.bed, s.lid === 'on');
+    return put('lid-' + ui.bed, s.lid === 'on' ? 'open' : s.lid);
+  }
   if ('pots' in s) return put('gh-pots', !!s.pots);
   if (!s.c) return;
   const c = crops(ui.bed), max = MAXCROPS;
