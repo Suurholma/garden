@@ -2,7 +2,7 @@
 import { firebaseConfig } from './config.js';
 import { openLocal, openShared, openWaiting, readLocal, LOCAL } from './store.js';
 import { URLS, ZONES, toDays, water, warnings, local, addDays, gap } from './advice.js';
-import { MN, d, C, B, FRAME, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
+import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
 
 const $ = i => document.getElementById(i), YEAR = 2027;
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -216,15 +216,26 @@ function drawYear() {
 }
 
 /* ---------- Crops ---------- */
+const seedLink = s => `<a href="${seedUrl(s[1])}">${s[2]}</a>`;
+const seedLi = s => `<li>${seedLink(s)} <span class="sub">(${low(s[4])}, ${s[3]} dagar)</span><br>${names(s[5])}</li>`;
+function drawSeeds() {
+  const rows = x => Object.keys(C).filter(k => x.some(s => s[0] === k)).map(k => `<li>${C[k].n}: ${list(x.filter(s => s[0] === k).map(seedLink))}</li>`).join('');
+  const base = SEEDS.filter(s => s[6]), more = SEEDS.filter(s => !s[6]);
+  $('seeds').innerHTML = `<p>Allt finns hos Runåbergs fröer. ${SEED_PRICE} kr per påse, och alla fanns i lager ${SEED_DATE}. Varför just de här sorterna står vid varje gröda längre ner.</p>
+   <span class="lab">Grundlista: ${base.length} påsar, ${base.length * SEED_PRICE} kr</span><ul>${rows(base)}</ul>
+   <span class="lab">Tillägg: tidigare, senare eller roligare</span><ul>${rows(more)}</ul>
+   <p class="sub">Lök: köp sättlök i en trädgårdsbutik på våren.</p>`;
+}
 function drawCrops() {
   const u = used(), old = $('hc').value, order = Object.keys(C).sort((a, b) => u.has(b) - u.has(a)), open = [...document.querySelectorAll('#cards details[open]')].map(x => x.dataset.k);
   $('title').textContent = 'Grödor'; $('who').textContent = 'Skötsel och skörd';
   const own = {}; for (const b of Object.keys(B)) for (const x of others(b)) (own[x] ||= []).push(place(b));
   $('hc').innerHTML = order.map(k => `<option value="${k}">${C[k].n}</option>`).join('') + Object.keys(own).map(x => `<option value="x:${esc(x)}">${esc(x)}</option>`).join(''); if (old) $('hc').value = old;
   const sum = {}; for (const e of entries('kg')) if (cropName(e.what) && e.n > 0) sum[e.what] = (sum[e.what] || 0) + e.n;
+  drawSeeds();
   const n = x => dec(Math.round(x * 100) / 100), S = Object.entries(sum);
   $('hsum').textContent = S.length ? S.map(([k, x]) => `${cropName(k)} ${n(x)} kg`).join(', ') + `. Totalt ${n(S.reduce((a, x) => a + x[1], 0))} kg.` : 'Inget vägt än.';
-  $('cards').innerHTML = Object.entries(own).map(([x, where]) => `<div class="panel" style="margin-bottom:8px"><b>${esc(x)}</b><p class="sub">Plats: ${esc(list(where))}. Egen växt, utan skötselråd.</p></div>`).join('') + order.map(k => { const c = C[k]; return `<details class="crop" data-k="${k}" ${open.includes(k) ? 'open' : ''}><summary>${c.n}</summary><p class="sub">${u.has(k) ? 'Plats: ' + list(Object.keys(B).filter(b => crops(b).includes(k)).map(place)) + '. ' : 'Inte med i planen. '}${dec(c.sp)} cm mellan plantorna, ${c.row} cm mellan raderna.</p><ul>${c.care.map(t => `<li>${t}</li>`).join('')}</ul></details>`; }).join('');
+  $('cards').innerHTML = Object.entries(own).map(([x, where]) => `<div class="panel" style="margin-bottom:8px"><b>${esc(x)}</b><p class="sub">Plats: ${esc(list(where))}. Egen växt, utan skötselråd.</p></div>`).join('') + order.map(k => { const c = C[k], seeds = SEEDS.filter(s => s[0] === k); return `<details class="crop" data-k="${k}" ${open.includes(k) ? 'open' : ''}><summary>${c.n}</summary><p class="sub">${u.has(k) ? 'Plats: ' + esc(list(Object.keys(B).filter(b => crops(b).includes(k)).map(place))) + '. ' : 'Inte med i planen. '}${dec(c.sp)} cm mellan plantorna, ${c.row} cm mellan raderna.</p><ul>${c.care.map(t => `<li>${t}</li>`).join('')}</ul>${seeds.length ? `<span class="lab">Fröer att köpa</span><ul>${seeds.map(seedLi).join('')}</ul>` : ''}</details>`; }).join('');
 }
 
 /* ---------- Build ---------- */

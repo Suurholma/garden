@@ -1,5 +1,5 @@
 /* Run: node --test tests/*.mjs */
-import { planted, C, JOBS, ROUNDS, B, BUILD, KIN, bedText } from '../data.js';
+import { planted, C, JOBS, ROUNDS, B, BUILD, KIN, SEEDS, seedUrl, bedText } from '../data.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { sunMm, et0, balance, water, warnings, frostLevel, toDays, local, addDays, gap, ZONES } from '../advice.js';
 const plan = { any: true, tender: [], indoors: [], blight: false, covers: false };
@@ -118,4 +118,19 @@ test('lamp stand: the cut list fits the size on the drawing and the wood on the 
   const leg = n(/4 ben, (\d+) cm/), bar = n(/1 stång upptill, (\d+) cm/), brace = n(/2 tvärslåar, (\d+) cm/), rail = n(/2 långa reglar nertill, (\d+) cm/), wide = n(/>(\d+) cm bred</), high = n(/>(\d+) cm hög</);
   assert.ok(Math.abs(Math.hypot(high, wide / 2) - leg) < 1); assert.ok(Math.abs(wide * (1 - 15 / high) - brace) <= 3);   // brace 15 cm up
   for (const cut of [[leg, leg], [leg, leg], [bar, rail, brace], [rail, brace]]) assert.ok(cut.reduce((a, b) => a + b) + cut.length * .5 <= 240);
+});
+test('seeds: every planned annual has a basic variety, nothing twice, none for what grows elsewhere', () => {
+  const plan = new Set(Object.values(B).flatMap(b => b.def || [])), base = new Set(SEEDS.filter(s => s[6]).map(s => s[0]));
+  for (const k of plan) if (!C[k].per && k !== 'onion') assert.ok(base.has(k), k);                       // onion is bought as sets
+  assert.equal(new Set(SEEDS.map(s => s[1])).size, SEEDS.length); assert.equal(new Set(SEEDS.map(s => s[2])).size, SEEDS.length);
+  for (const s of SEEDS) { assert.ok(Object.hasOwn(C, s[0]) && !['potato', 'garlic'].includes(s[0]), s[2]); assert.match(seedUrl(s[1]), /^https:\/\/www\.runabergsfroer\.se\/\?p=\d+$/); assert.ok(s[3] > 0 && s[4] && s[5]); assert.ok(!Object.values(B).some(b => b.name && s[5].includes(b.name)), s[2]); }   // bed ids, so a renamed bed is right
+});
+test('seeds: each variety is ready before its harvest ends when sown or planted at the start of its season', () => {
+  const flat = x => !x ? [] : Array.isArray(x[0]) ? x : [x], span = { wsalad: 1 };                       // winter salad stands into the next year
+  for (const s of SEEDS) if (!span[s[0]]) { const c = C[s[0]], start = Math.min(...flat(c.p).concat(flat(c.b)).map(a => a[0])), end = Math.max(...flat(c.h).map(a => a[1])); assert.ok(start + s[3] / 30.5 < end, `${s[2]}: ${start + s[3] / 30.5} > ${end}`); }
+});
+test('bed names people type are escaped wherever they are put into the page', async () => {
+  const a = (await import('node:fs')).readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  for (const m of a.matchAll(/.{0,75}\.map\(place\)/g)) assert.match(m[0], /esc\(list\(/, m[0]);
+  assert.ok(!/bedText\([^)]*, bed\)/.test(a.split('\n').filter(l => /innerHTML|=> `/.test(l)).join('\n')));
 });

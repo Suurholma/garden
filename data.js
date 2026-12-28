@@ -50,12 +50,53 @@ export const bedText=(t,name)=>t.replace(/\bB(0[1-9]|1[01])\b/g,b=>name(b));
 export const KIN={kale:'kale',pak:'kale',radish:'kale',squash:'squash',wsquash:'squash',cucumber:'squash',beans:'beans',peas:'beans',onion:'onion',garlic:'onion'};
 export const FRAME={x:5.3,y:.4,w:12.1,h:8.8};
 
+/* Seeds to buy: crop, product number in the shop, name, days in the bed (the shop's figure), when, why, 1 = in the basic list.
+   Chosen from Runåbergs fröer; stock, price and days read from the product pages on 28 December 2026. */
+export const SEED_PRICE=55, SEED_DATE='28 december 2026', seedUrl=id=>`https://www.runabergsfroer.se/?p=${id}`;
+export const SEEDS=[
+ ['chili',856,'Sibirisk chili',58,'Tidig','Kompakt planta för kallväxthus, ofta 30 till 40 starka frukter på varje. Bra att torka.',1],
+ ['chili',396,'Hot Lemon',65,'Rolig','Gul och stark med tydlig citronsmak. 60 till 70 cm hög i växthus.'],
+ ['chili',961,'Shishito',64,'Mild','Många milda frukter som steks hela och gröna.'],
+ ['tomato',670,'Chilega',62,'Tidig till sen','Till växthuset. Mycket söt körsbärstomat som börjar tidigt och håller på länge. Hög, så bind upp den.',1],
+ ['tomato',730,'Koralik',64,'Tidig till sen','Till bädden B05. Stod frisk på västkusten när butikens andra sorter fick bladmögel. Gödsla lagom, annars blir den för hög för locket.',1],
+ ['tomato',422,'Cheerio',55,'Tidig','Till bädden. Körsbärstomat på buskig planta som tål kyligt väder bättre än de flesta.'],
+ ['tomato',426,'Gelbe Dattelwein',70,'Rolig','Till växthuset. Gula droppar, minst 50 i varje klase. Hög, så bind upp den.'],
+ ['tomato',944,'New York',77,'Sen','Till växthuset. Orange bifftomat, den som gett mest av alla butiken odlat. Tung, så den behöver kraftigt stöd och mycket vatten.'],
+ ['wsquash',135,'Uchiki Kuri',92,'Till lagring','Orange frukter på 1 till 2,5 kg med nötig smak. Håller länge om den får mogna och torka.',1],
+ ['wsquash',130,'Gold Nugget',85,'Tidig','Säkrast om sommaren blir kall. Buskig planta med ungefär 5 små frukter som går att lagra.'],
+ ['squash',694,'Saffron',50,'Tidig','Mycket snabb, gul och slät.',1],
+ ['squash',111,'Tondo Chiaro di Nizza',50,'Rolig','Klotrund. Skörda vid 10 till 15 cm och fyll den i ugnen.'],
+ ['beans',467,'Eva',54,'Tidig','Klätterböna, en av de snabbaste. Tunga baljor på minst 25 cm.',1],
+ ['beans',469,'Blauhilde',67,'Senare','Lila klätterböna som tar över när Eva avtar. Lila bönor är mindre känsliga för dåligt väder.'],
+ ['kale',243,'Westland Winter',70,'Till vintern','En av de tåligaste. Kan ofta plockas ända till mars.',1],
+ ['kale',951,'Dazzling Blue',72,'Rolig','Blå och lila palmkål som klarade vintern bland de bästa i butikens försök.'],
+ ['lettuce',190,'Black Seeded Simpson',42,'Tidig','Den tidigaste plocksallaten, och sen att gå i blom.',1],
+ ['lettuce',163,'Maravilla de Verano',65,'Sommar','Krispiga huvuden som står emot blomning i värme.'],
+ ['lettuce',725,'Tarengo',65,'Höst','Står färdig länge och är bland de sista att skörda. Så den senast i juli.'],
+ ['beetroot',1080,'Forono',58,'Till lagring','Lång och lätt att skiva. Kan hålla upp till ett år i lager. Så en omgång på våren och en i juni.',1],
+ ['beetroot',911,'Egyptisk Plattrund',55,'Tidig','För den första sådden: går inte så lätt i blom.'],
+ ['beetroot',352,'Chioggia',60,'Rolig','Rosa och vita ringar inuti. Går också att lagra.'],
+ ['carrot',48,'Autumn King',130,'Till lagring','Butikens favorit för lång lagring. Så den först, i andra halvan av maj, annars hinner den inte bli klar.',1],
+ ['carrot',38,'Amsterdam Forcing',80,'Tidig','Den snabbaste. 11 till 13 cm och söt. Kan sås ända till början av juli.',1],
+ ['peas',494,'Norli',54,'Tidig','Tålig sockerärt på 60 cm, om ni vill ha ärtor.'],
+ ['cucumber',666,'Sonja',58,'Tidig till sen','För friland: gav fina gurkor ute även utan gurkväder, och fortsätter till frosten.',1],
+ ['cucumber',92,'Crystal Apple',58,'Rolig','Runda, ljusgula frilandsgurkor. Plocka dem vid 3 till 5 cm.'],
+ ['radish',733,'Raxe',25,'Flera sådder','Håller sig fast längre än de flesta. Så en kort rad varannan vecka.',1],
+ ['radish',299,'French Breakfast',24,'Rolig','Avlång, röd och vit. Skörda i tid, annars blir den svampig.'],
+ ['spinach',360,'Erbette',50,'Hela säsongen','Grön mangold med tydlig spenatsmak. Plockas till sen höst och övervintrar ofta.',1],
+ ['spinach',362,'Fireworks',55,'Rolig','Stjälkar i vitt, gult, orange och rosa.'],
+ ['pak',949,'Pac Choi Green',50,'Vår och höst','Kompakt. Går lätt i blom på försommaren, så höstsådden i juli är säkrast.',1],
+ ['pak',13,'White Celery Mustard',60,'Höst','Pak choi med långa vita stjälkar. Klarar flera minusgrader.'],
+ ['wsalad',981,'Étampes',60,'Vinter','Butiken skördar den i februari. Så dubbelt så tätt: årets frö gror sämre än vanligt.',1],
+ ['wsalad',8,'Kyona/Mizuna',40,'Höst och vår','Mild och snabb. Klipp ner den så växer den ut igen.'],
+ ['wsalad',9,'Tatsoi',45,'Höst','Låga mörkgröna rosetter som tål en hel del frost.']];
+
 /* id, first month, last month, text, tip, date label, crop */
 export const JOBS=[
- ['seeds',0,0,'Beställ fröer','Välj tidig chili, busk- eller körsbärstomater till bäddarna. Till planen: sättlök, pak choi, klätterbönor, morötter, grönkål, rödbetor, mangoldspenat, en tidig sommarsquash och en vintersquash som Uchiki Kuri.','Nu'],
+ ['seeds',0,0,'Beställ fröer','En färdig lista med länkar finns under Grödor. Lök köper ni som sättlök i en trädgårdsbutik på våren, inte som frö.','Nu'],
  ['light',0,0,'Beställ odlingslampa, timer och såjord','Listan finns under Bygg. Fönstret är för mörkt för chili i januari. Ingen lampa? Köp små chiliplantor i maj i stället.','Före 25 jan','chili'],
  ['lamp1',0,0,'Bygg ställningen till lampan','Ritning och kaplista finns under Bygg. Mät panelen innan du sågar.','Före 25 jan','chili'],
- ['lamp2',0,1,'Tänd lampan när de första skotten syns','Samma dag. Timern på 14 timmar. Flytta krukorna från värmemattan och ta bort locket eller plasten.','Efter sådden','chili'],
+ ['lamp2',0,1,'Tänd lampan när de första skotten syns','Samma dag. Ställ timern på 07 till 21. Flytta krukorna från värmemattan och ta bort locket eller plasten.','Efter sådden','chili'],
  ['last',0,0,'Fyll i vad som växte var 2026','Under Bäddar. Då varnar appen om en gröda skulle hamna efter sin egen sort.','Nu'],
  ['tape',0,1,'Mät B09, B01, B05 och B03 med måttband','Under Bygg. Köp inte virke eller slang innan det är gjort.','Innan du köper'],
  ['chi',0,1,'Så chili inomhus','8 till 9 frön om ni vill ha 5 plantor, ett i varje 7 cm kruka och ungefär 1 cm djupt. På värmemattan, med 21 till 28 °C i jorden. Kolla med termometer.','25 jan till 20 feb','chili'],
