@@ -181,3 +181,7 @@ test('leftover packets: every vegetable packet at home has a place, pots get fro
   assert.ok(C.fennel.p[0] >= C.peas.h[0] && B.B10.def.length <= 6); assert.equal(new Set(JOBS.map(j => j[0])).size, JOBS.length);
   assert.equal(packs({ 'pack-h21': { v: '||Preludio F1, fänkål' } })[0].crop, 'fennel');                                               // saved before fennel was a crop
 });
+test('sowing jobs match the beds: chard goes to Söder 2, all four tomatoes are sown', () => {
+  const tip = id => JOBS.find(j => j[0] === id)[4]; assert.ok(B.B09.def.includes('spinach')); assert.match(tip('spi1'), /B09/);
+  for (const w of ['Palava', 'Tigerella', 'Duo', 'Yellow Pearshaped']) assert.ok(tip('tom1').includes(w), w);
+});
