@@ -7,7 +7,8 @@ export const d=(m,day)=>(m-1)+(day-1)/30.5;            /* position in months fro
 export const C={
  chili:{n:'Chili',c:'#c63d22',sp:45,row:45,i:[d(1,25),d(2,20)],p:[d(5,29),d(6,12)],h:[d(7,20),d(10,1)],care:['Gror vid ungefär 21 °C. Sedan 16 till 18 °C och starkt ljus.','Egen liten kruka vid 2 till 3 cm höjd, sedan 13 cm kruka när rötterna syns undertill.','Nätterna måste vara minst 10 till 12 °C innan den flyttar ut. Avhärda i två till tre veckor.','Håll jorden jämnt fuktig. Knopparna kan falla om den torkar ut.','I kruka: ge flytande gödsel med mycket kalium varje vecka när den blommar.','Över 30 °C sätter den mindre frukt, så vädra och skugga växthuset.']},
  tomato:{n:'Tomat',c:'#e2752f',k:'#1a0d04',sp:50,row:50,i:[d(3,1),d(4,7)],p:[d(5,20),d(6,15)],h:[d(7,20),d(10,1)],care:['Gror vid ungefär 18 °C. Skola om vid två riktiga blad, djupare om plantan är ranglig.','Plantera när nätterna håller sig över 10 °C. Först i växthuset, ute i juni.','Höga sorter: bind upp och ta bort tjuvskott varje gång du vattnar. Busktomater: låt tjuvskotten vara.','Höga sorter: toppa efter fyra klasar ute och sju i växthuset.','Ojämn vattning spräcker frukten. Vattna jorden, inte bladen.','Inte i samma bädd två år i rad, och inte nära potatis på grund av bladmögel.']},
- squash:{n:'Squash',c:'#f2c230',k:'#241a00',sp:90,row:90,i:[d(5,1),d(5,10)],p:[d(6,1),d(6,15)],h:[d(7,15),d(9,25)],care:['Gror vid 18 till 21 °C.','Varje planta behöver ungefär en kvadratmeter.','Vattna ofta vid roten när den sätter frukt.','Skörda vid 10 till 12 cm längd, flera gånger i veckan.','Kallt väder på försommaren kan stoppa fruktsättningen. Det brukar gå över.']},
+ wsquash:{n:'Vintersquash',c:'#d98a1f',k:'#1e1000',sp:90,row:90,i:[d(5,1),d(5,10)],p:[d(6,1),d(6,15)],h:[d(9,1),d(10,5)],care:['Välj en tidig sort, till exempel Uchiki Kuri. Den behöver ungefär 92 till 100 dagar.','Gror vid ungefär 20 °C.','80 till 100 cm mellan plantorna. Rankorna får gärna hänga över kanten.','Vattna ofta vid roten när den sätter frukt.','Skörda före första frosten.','Kan hålla upp till ett halvår om den förvaras rätt.']},
+ squash:{n:'Sommarsquash',c:'#f2c230',k:'#241a00',sp:90,row:90,i:[d(5,1),d(5,10)],p:[d(6,1),d(6,15)],h:[d(7,15),d(9,25)],care:['Gror vid 18 till 21 °C.','Varje planta behöver ungefär en kvadratmeter.','Vattna ofta vid roten när den sätter frukt.','Skörda vid 10 till 12 cm längd, flera gånger i veckan.','Kallt väder på försommaren kan stoppa fruktsättningen. Det brukar gå över.']},
  beans:{n:'Bönor',c:'#4f8f3a',sp:15,row:45,i:[d(4,25),d(5,15)],b:[d(6,1),d(6,20)],p:[d(6,1),d(6,15)],h:[d(7,20),d(9,20)],care:['Så 5 cm djupt. Tål ingen frost alls.','Låga sorter med 15 cm avstånd. Klättrande en per käpp.','Vattna ordentligt från blomningen.','Skörda ofta, så fortsätter den att ge.']},
  kale:{n:'Grönkål',c:'#2f5d50',sp:45,row:45,i:[d(3,15),d(4,20)],b:[d(4,15),d(6,20)],p:[d(5,15),d(6,20)],h:[d(9,1),d(12,1)],care:['Så 1 cm djupt. Plantera ut vid 10 till 15 cm höjd.','30 till 60 cm mellan plantorna, beroende på sort.','Finmaskigt nät på bågar håller fjärilar och duvor borta.','Vattna tills den rotat sig, sedan bara vid lång torka.','Plocka blad från september och in på vintern.']},
  lettuce:{n:'Sallat',c:'#8cbf3f',k:'#14200a',sp:20,row:30,i:[d(2,15),d(3,20)],b:[d(4,10),d(7,31)],p:[d(4,10),d(5,15)],h:[d(5,15),d(10,1)],care:['Så 1 cm djupt, lite med några veckors mellanrum.','Plocksallat med 15 cm avstånd, huvudsallat 30 cm.','Plocksallat är klar efter fyra till sex veckor.','Håll fuktigt och skugga i värme, annars går den i blom.','Passar bra under lock på våren, innan de värmekrävande grödorna ska in.']},
@@ -38,18 +39,22 @@ export const C={
 /* west, south, east, north in metres, tunnel, default crops */
 export const B={
  greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],def:['chili','tomato','wsalad'],note:'Plats för ungefär 5 chili på ena sidan och 4 tomater på andra, med en gång emellan. Vintersalladen tar över när de är borta. Bevattningen passar bra här: 9 plantor, och inget regn kommer in.'},
- B01:{r:[10.4,3.75,11.5,5.6],t:1},B02:{r:[11.9,4,12.95,6.1]},B03:{r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spinach','pak','cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni.'},B04:{r:[14.85,4,15.9,6],def:['squash']},
- B05:{r:[10.4,1.45,11.5,3.55],t:1,def:['tomato'],note:'Bara busktomater: locket är lågt.'},B06:{r:[11.9,1.5,12.95,3.65]},B07:{r:[13.4,1.5,14.5,3.6]},B08:{r:[14.85,1.5,15.9,3.6],def:['squash']},
- B09:{r:[9,1.4,10.15,4.25],t:1},B10:{r:[7.4,1.4,8.65,4.9]},B11:{r:[12.1,8.35,16.6,9.2]},
+ B01:{name:'Norr 1',s:'N1',r:[10.4,3.75,11.5,5.6],t:1,seq:1,def:['onion','pak'],note:'Lök först. När den är uppe i augusti tar pak choi över, och tunneln förlänger hösten.'},B02:{name:'Norr 2',s:'N2',r:[11.9,4,12.95,6.1],def:['beans'],note:'Klätterbönor passar bäst här: de blir höga, och i norra raden skuggar de inte de andra bäddarna.'},B03:{name:'Norr 3',s:'N3',r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spinach','pak','cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni.'},B04:{name:'Norr 4',s:'N4',r:[14.85,4,15.9,6],def:['squash'],note:'Den tidiga squashen, som ger från juli.'},
+ B05:{name:'Söder 3',s:'S3',r:[10.4,1.45,11.5,3.55],t:1,def:['tomato'],note:'Bara busktomater: locket är lågt.'},B06:{name:'Söder 4',s:'S4',r:[11.9,1.5,12.95,3.65],def:['carrot']},B07:{name:'Söder 5',s:'S5',r:[13.4,1.5,14.5,3.6],def:['kale']},B08:{name:'Söder 6',s:'S6',r:[14.85,1.5,15.9,3.6],def:['wsquash'],note:'Vintersquash som skördas på hösten och går att lagra.'},
+ B09:{name:'Söder 2',s:'S2',r:[9,1.4,10.15,4.25],t:1,def:['beetroot','spinach'],note:'Ungefär halva bädden var. Betorna går att lagra och bladen plockas i månader.'},B10:{name:'Söder 1',s:'S1',r:[7.4,1.4,8.65,4.9]},B11:{name:'Långbädden',s:'Lång',r:[12.1,8.35,16.6,9.2]},
  runt:{n:'Utanför bäddarna',out:1,def:['bushes','apple','cherry'],note:'Träd, buskar och annat som växer runt om.'},
  stuga:{n:'Stugan',out:1,cabin:1}};             /* not a bed: no size and not on the map */
+/** Swaps the bed ids in a text (B03) for the names people see. The ids stay in the saved data. */
+export const bedText=(t,name)=>t.replace(/\bB(0[1-9]|1[01])\b/g,b=>name(b));
+/* crops of the same kind share pests and diseases, so they should not follow each other in a bed */
+export const KIN={kale:'kale',pak:'kale',radish:'kale',squash:'squash',wsquash:'squash',cucumber:'squash',beans:'beans',peas:'beans',onion:'onion',garlic:'onion'};
 export const FRAME={x:5.3,y:.4,w:12.1,h:8.8};
 
 /* id, first month, last month, text, tip, date label, crop */
 export const JOBS=[
- ['seeds',0,0,'Beställ fröer','Välj tidig chili, busk- eller körsbärstomater till bäddarna och en eller två sorters squash.','Nu'],
+ ['seeds',0,0,'Beställ fröer','Välj tidig chili, busk- eller körsbärstomater till bäddarna. Till planen: sättlök, pak choi, klätterbönor, morötter, grönkål, rödbetor, mangoldspenat, en tidig sommarsquash och en vintersquash som Uchiki Kuri.','Nu'],
  ['light',0,0,'Ordna växtbelysning och en varm plats','Fönstret är för mörkt för chili i januari. Den behöver ungefär 21 °C för att gro. Ingen lampa? Köp små chiliplantor i maj i stället.','Före 25 jan','chili'],
- ['last',0,0,'Fyll i vad som växte var 2026','Under Bäddar. Då varnar appen om tomat skulle hamna efter tomat eller potatis.','Nu'],
+ ['last',0,0,'Fyll i vad som växte var 2026','Under Bäddar. Då varnar appen om en gröda skulle hamna efter sin egen sort.','Nu'],
  ['tape',0,1,'Mät B09, B01, B05 och B03 med måttband','Under Bygg. Köp inte virke eller slang innan det är gjort.','Innan du köper'],
  ['chi',0,1,'Så chili inomhus','Tidigare hjälper bara om ljuset är bra.','25 jan till 20 feb','chili'],
  ['chi2',1,2,'Ge varje chili en egen kruka','När de är 2 till 3 cm höga.','','chili'],
@@ -105,7 +110,7 @@ export const JOBS=[
  ['let2',3,6,'Så en kort rad sallat','Ungefär var tredje vecka, för sallad hela sommaren.','','lettuce'],
  ['bee',3,6,'Så rödbetor','Jorden minst 7 °C.','15 apr till 10 juli','beetroot'],
  ['pea2',3,5,'Så eller plantera ärtor, med nät','Jorden ungefär 10 °C.','','peas'],
- ['squ1',4,4,'Så squash inomhus','Ett frö per kruka. De växer fort, så inte tidigare.','1 till 10 maj','squash'],
+ ['squ1',4,4,'Så sommarsquash inomhus','Ett frö per kruka. De växer fort, så inte tidigare.','1 till 10 maj','squash'],
  ['bea1',4,4,'Så bönor inomhus, eller vänta till juni','','Senast 15 maj','beans'],
  ['car',4,6,'Så morötter i bädden','Täck med finmaskigt nät direkt.','15 maj till 5 juli','carrot'],
  ['hard',4,4,'Avhärda chili och tomater','Ute på dagen, inne på natten. Två till tre veckor för chili.','Från ungefär 10 maj'],
@@ -113,7 +118,9 @@ export const JOBS=[
  ['kal2',4,5,'Plantera ut grönkål under nät','Vid 10 till 15 cm höjd.','15 maj till 20 juni','kale'],
  ['chi4',4,5,'Plantera chili i växthuset','Nätter på 10 till 12 °C.','29 maj till 12 juni','chili'],
  ['tom5',5,5,'Plantera utetomaterna','Stäng locket kalla nätter.','1 till 15 juni','tomato'],
- ['squ2',5,5,'Plantera ut squash','Avhärda först. Två plantor i en liten bädd.','1 till 15 juni','squash'],
+ ['squ2',5,5,'Plantera ut sommarsquash','Avhärda först. Två plantor i en liten bädd.','1 till 15 juni','squash'],
+ ['wsq1',4,4,'Så vintersquash inomhus','Ett frö per kruka. Börja i början av maj, så hinner den mogna.','1 till 10 maj','wsquash'],
+ ['wsq2',5,5,'Plantera ut vintersquash','Avhärda först. Två plantor i en liten bädd.','1 till 15 juni','wsquash'],
  ['bea2',5,5,'Så eller plantera bönor ute','','Från 1 juni','beans'],
  ['wat1',3,4,'Sätt upp bevattningen och testa den','Kör den med varje droppare i en mugg i tio minuter. Muggarna ska bli ungefär lika fulla.','Innan tomaterna planteras'],
  ['wat2',9,9,'Töm bevattningen och ta in den','Vatten som blir kvar fryser och spräcker den.','Före frosten'],
@@ -134,11 +141,11 @@ export const JOBS=[
  ['green',8,8,'Plocka de sista utetomaterna','Gröna mognar inomhus.','Före frosten','tomato'],
  ['chi5',8,8,'Plocka chilin, eller ta in plantorna','Innan det går under 10 °C.','','chili'],
  ['kal3',8,9,'Börja plocka grönkål','De nedre bladen först.','','kale'],
- ['squ3',8,8,'Skörda vintersquashen före frosten','','','squash'],
+ ['squ3',8,8,'Skörda vintersquashen före frosten','','','wsquash'],
  ['frost',9,9,'Ta bort de frostkänsliga grödorna','Första frosten kommer omkring 18 till 29 oktober, men före 7 eller 12 oktober ett år av tio. Frostvarningarna slutar när du bockar av detta.'],
  ['film',9,9,'Ta av plasten från locken','Före första snön. Förvara den mörkt och torrt.'],
  ['write',9,9,'Skriv ner vad som fungerade i varje bädd','I bäddens anteckningar. Nästa års växtföljd börjar här.'],
- ['gar1',9,10,'Sätt vitlök för 2028','I en ledig bädd som dränerar bra. Klyftorna ungefär 5 cm djupt.','10 okt till 10 nov'],
+ ['gar1',9,10,'Sätt vitlök för 2028','I en ledig bädd som dränerar bra. Klyftorna ungefär 5 cm djupt.','10 okt till 10 nov','garlic'],
  ['mulch',10,11,'Täck de tomma bäddarna med kompost','Några centimeter. Maskarna drar ner den under vintern.'],
  ['ws3',10,11,'Plocka vintersallad sparsamt','Några blad från varje planta. Vädra växthuset milda dagar.','','wsalad'],
  ['snow',11,11,'Håll snön borta från växthuset','Borsta av den utifrån med en mjuk borste innan den blir tung.','När det snöar'],
@@ -160,7 +167,7 @@ export const TB=['B09','B01','B05','B03'],MF=[['w1','Bredd, södra änden'],['w2
 
 /* Frost: what is out in the garden, read from the ticks. Used by the page and by the daily e-mail (tools/frost.mjs).
    OUT: jobs that put something in the ground or the greenhouse, and the crop that frost kills, if any. */
-const OUT={cov4:'',oni2:'',rad1:'',let2:'',bee:'',pea2:'',car:'',kal2:'',pot2:'potato',tom4:'tomato',tom5:'tomato',chi4:'chili',squ2:'squash',bea2:'beans',cov6:'cucumber',cuc2:'cucumber'};
+const OUT={cov4:'',oni2:'',rad1:'',let2:'',bee:'',pea2:'',car:'',kal2:'',pot2:'potato',tom4:'tomato',tom5:'tomato',chi4:'chili',squ2:'squash',wsq2:'wsquash',bea2:'beans',cov6:'cucumber',cuc2:'cucumber'};
 /** done(id) tells whether a job is ticked. any: something is planted. tender: crops to protect. indoors: those in the greenhouse. */
 export function planted(done){
  if(done('frost'))return{any:false,tender:[],indoors:[]};              // the tender crops are cleared: the season is over

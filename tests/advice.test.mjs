@@ -1,5 +1,5 @@
 /* Run: node --test tests/*.mjs */
-import { planted, C, JOBS, ROUNDS, B } from '../data.js';
+import { planted, C, JOBS, ROUNDS, B, BUILD, KIN, bedText } from '../data.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { sunMm, et0, balance, water, warnings, frostLevel, toDays, local, addDays, gap, ZONES } from '../advice.js';
 const plan = { any: true, tender: [], indoors: [], blight: false, covers: false };
@@ -84,4 +84,26 @@ test('the lists fit together: known crops, unique ids, keys short enough for the
   assert.ok(JOBS.every(j => known(j[6])) && ROUNDS.every(r => known(r[6])) && Object.values(B).every(b => (b.def || []).every(known)));
   assert.equal(new Set(JOBS.map(j => j[0])).size, JOBS.length); assert.ok(JOBS.every(j => ('t-' + j[0]).length <= 40 && j[1] <= j[2]));
   assert.ok(Object.values(C).every(c => c.per ? !c.p && !c.b && c.h : c.p || c.b));
+});
+test('beds: every bed has its own name, and no old id is left in a text once the names are filled in', () => {
+  const beds = Object.keys(B).filter(b => /^B/.test(b)), name = b => B[b].name;
+  assert.equal(beds.length, 11); assert.equal(new Set(beds.map(name)).size, 11); assert.equal(new Set(beds.map(b => B[b].s)).size, 11);
+  assert.equal(bedText('Rensa B03, B09 och B11. B12 och B2 är inga bäddar', name), 'Rensa Norr 3, Söder 2 och Långbädden. B12 och B2 är inga bäddar');
+  const all = JSON.stringify([JOBS, ROUNDS, BUILD]); assert.ok(/B03/.test(all)); assert.ok(!/\bB(0\d|1\d)\b/.test(bedText(all, name)));
+});
+test('bed names follow the map: numbered from the west, north row above south row', () => {
+  const row = r => Object.values(B).filter(b => b.s && new RegExp('^' + r + '\\d').test(b.s)).sort((a, b) => a.s < b.s ? -1 : 1);
+  for (const r of ['N', 'S']) { const x = row(r).map(b => b.r[0]); assert.deepEqual(x, [...x].sort((a, b) => a - b)); }
+  assert.equal(row('N').length, 4); assert.equal(row('S').length, 6);
+  assert.ok(Math.min(...row('N').map(b => b.r[1])) > Math.max(...row('S').filter(b => b.s !== 'S1' && b.s !== 'S2').map(b => b.r[1])));
+});
+test('the plan: no potatoes or garlic, both kinds of squash, no crop next to itself in time', () => {
+  const plan = new Set(Object.values(B).flatMap(b => b.def || []));
+  assert.ok(!plan.has('potato') && !plan.has('garlic')); assert.ok(plan.has('squash') && plan.has('wsquash'));
+  assert.ok(JOBS.filter(j => /vitlök|potatis/i.test(j[3])).every(j => ['garlic', 'potato'].includes(j[6])));   // no jobs for what grows elsewhere
+  assert.ok(C.squash.h[0] < C.wsquash.h[0] && C.squash.h[1] >= C.wsquash.h[0]);                                  // the harvests join up
+  assert.ok(Object.keys(KIN).every(k => Object.hasOwn(C, k)));
+});
+test('frost: planted winter squash is protected like summer squash', () => {
+  assert.deepEqual(planted(id => id === 'wsq2'), { any: true, tender: ['wsquash'], indoors: [] });
 });

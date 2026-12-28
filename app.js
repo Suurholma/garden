@@ -2,7 +2,7 @@
 import { firebaseConfig } from './config.js';
 import { openLocal, openShared, openWaiting, readLocal, LOCAL } from './store.js';
 import { URLS, ZONES, toDays, water, warnings, local, addDays, gap } from './advice.js';
-import { MN, d, C, B, FRAME, JOBS, KEY, ROUNDS, BUILD, TB, MF, planted } from './data.js';
+import { MN, d, C, B, FRAME, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
 
 const $ = i => document.getElementById(i), YEAR = 2027;
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -31,7 +31,9 @@ const entries = type => Object.entries(data.log).filter(([, e]) => e && e.type =
 const crops = b => { const v = get('crop-' + b); return typeof v === 'string' ? v.split(',').filter(x => Object.hasOwn(C, x)) : B[b].def || []; };
 /** Plants that are not in the crop list, written by hand, separated by commas. */
 const others = b => String(get('other-' + b, '')).split(',').map(x => x.trim().slice(0, 30)).filter(Boolean);
-const place = b => B[b].n ? low(B[b].n) : b, cropName = k => Object.hasOwn(C, k) ? C[k].n : k.startsWith('x:') ? k.slice(2) : '';
+/** What a bed is called: the name somebody has given it, or the one in the plan. ebed and names are safe to put in the page. */
+const bed = b => B[b].name ? String(get('name-' + b, '')).trim().slice(0, 14) || B[b].name : B[b].n, ebed = b => esc(bed(b)), names = t => bedText(t, ebed);
+const place = b => B[b].name ? bed(b) : low(B[b].n), cropName = k => Object.hasOwn(C, k) ? C[k].n : k.startsWith('x:') ? k.slice(2) : '';
 const used = () => new Set(Object.keys(B).flatMap(crops));
 const covered = b => get('cov-' + b, false) === true;
 /** The tunnel on a bed: none, plan (not built yet), open or on (closed). Until somebody has chosen, it follows the build list and its ticks. */
@@ -53,7 +55,7 @@ function ago(ms) {
 }
 
 /* ---------- Today ---------- */
-const beds = Object.keys(B).filter(b => b !== 'greenhouse' && !B[b].out);
+const beds = Object.keys(B).filter(b => b !== 'greenhouse' && !B[b].out).sort((a, b) => B[a].s < B[b].s ? -1 : 1);   // in name order
 function plan() {
   const out = k => beds.some(b => crops(b).includes(k)) && growing(k, pos(), k === 'potato' ? .7 : 0), P = planted(done), name = k => low(C[k].n);
   return {
@@ -66,8 +68,8 @@ function places() {
   const area = a => a.reduce((s, b) => { const [w, l] = cm(b); return s + w * l / 1e4; }, 0);
   if (grown('greenhouse')) L.push({ id: 'greenhouse', rule: get('gh-pots', false) === true ? 'pots' : 'greenhouse', n: 'Växthus', area: 0, sub: list(crops('greenhouse').filter(k => growing(k)).map(k => C[k].n)) });
   const cov = beds.filter(b => grown(b) && covered(b)), open = beds.filter(b => grown(b) && !covered(b));
-  if (cov.length) L.push({ id: 'covered', rule: 'covered', cov, n: 'Täckta bäddar', area: area(cov), sub: list(cov) + '. Regnet når inte dit.' });
-  if (open.length) L.push({ id: 'open', rule: 'open', n: 'Öppna bäddar', area: area(open), sub: list(open) });
+  if (cov.length) L.push({ id: 'covered', rule: 'covered', cov, n: 'Täckta bäddar', area: area(cov), sub: list(cov.map(bed)) + '. Regnet når inte dit.' });
+  if (open.length) L.push({ id: 'open', rule: 'open', n: 'Öppna bäddar', area: area(open), sub: list(open.map(bed)) });
   return L;
 }
 const STATE = { now: 'Vattna', wait: 'Vänta', soon: 'Snart', ok: 'Bra', unknown: 'Känn efter' };
@@ -113,7 +115,7 @@ function drawToday() {
   /* latest */
   const zone = w => ({ greenhouse: 'växthuset', covered: 'de täckta bäddarna', open: 'de öppna bäddarna' })[w.replace('-damp', '')] || 'en bädd';
   const say = e => e.type === 'water' ? (e.what.endsWith('-damp') ? `noterade fuktig jord i ${zone(e.what)}` : `vattnade ${zone(e.what)}`) : e.type === 'round' ? `gjorde: ${low(ROUNDS.find(r => r[0] === e.what)?.[1] || 'en kontroll')}` : e.type === 'kg' ? `skördade ${dec(+e.n)} kg ${low(cropName(e.what))}` : 'planerade ett besök';
-  const ticks = Object.entries(data.kv).filter(([k, x]) => k.startsWith('t-') && x?.v === true && x.at).map(([k, x]) => ({ at: x.at, by: x.by, job: JOBS.find(j => j[0] === k.slice(2))?.[3] })).filter(x => x.job)
+  const ticks = Object.entries(data.kv).filter(([k, x]) => k.startsWith('t-') && x?.v === true && x.at).map(([k, x]) => ({ at: x.at, by: x.by, job: bedText(JOBS.find(j => j[0] === k.slice(2))?.[3] || '', bed) })).filter(x => x.job)
     .concat(todos().filter(x => x.done && x.doneAt).map(x => ({ at: x.doneAt, by: x.doneBy, job: x.text })));
   const all = [...['water', 'round', 'kg', 'visit'].flatMap(entries), ...ticks].sort((a, b) => b.at - a.at).slice(0, 8);
   $('latest').innerHTML = all.map(e => `<li class="rd"><span>${esc(e.by)} ${e.job ? 'bockade av: ' + esc(low(e.job)) : esc(say(e))}<span class="tip">${ago(e.at)}</span></span>${e.id ? `<button class="plain" data-x="${esc(e.id)}" aria-label="Ta bort den här raden">Ta bort</button>` : ''}</li>`).join('') || '<li class="rd"><span class="sub">Inget än.</span></li>';
@@ -133,7 +135,7 @@ const TAG = { cover: 'B03', cabin: 'Stugan' };
 const tagOn = (k, u) => !k || Object.hasOwn(TAG, k) || u.has(k);
 const jobRow = ([id, , , t, tip, when, crop]) => {
   const x = data.kv['t-' + id], on = x?.v === true;
-  return `<li><label><input type="checkbox" id="t-${id}" ${on ? 'checked' : ''}><span>${when ? `<span class="when">${when}</span>` : ''}${crop ? `<span class="tag">${TAG[crop] || C[crop].n}</span>` : ''}<b>${t}</b>${on ? `<span class="by">${byWho(x)}</span>` : ''}${tip ? `<span class="tip">${tip}</span>` : ''}</span></label></li>`;
+  return `<li><label><input type="checkbox" id="t-${id}" ${on ? 'checked' : ''}><span>${when ? `<span class="when">${when}</span>` : ''}${crop ? `<span class="tag">${names(TAG[crop] || C[crop].n)}</span>` : ''}<b>${names(t)}</b>${on ? `<span class="by">${byWho(x)}</span>` : ''}${tip ? `<span class="tip">${names(tip)}</span>` : ''}</span></label></li>`;
 };
 function drawMonth() {
   const u = used(), L = JOBS.filter(j => ui.m >= j[1] && ui.m <= j[2] && tagOn(j[6], u)), n = L.filter(j => get('t-' + j[0]) === true).length;
@@ -166,28 +168,31 @@ function drawBeds() {
   $('title').textContent = 'Bäddar'; $('who').textContent = 'Tryck på en bädd för att ändra';
   $('map').innerHTML = Object.entries(B).filter(([, b]) => !b.out).map(([id, b]) => {
     const c = crops(id), o = others(id), a = c.map(k => C[k].c), bg = a.length > 1 ? `linear-gradient(90deg,${a.map((x, i) => `${x} ${i / a.length * 100}% ${(i + 1) / a.length * 100}%`).join(',')})` : a[0] || (o.length ? '#3f6e3a' : '');
-    return `<button data-b="${id}" class="${b.in ? 'gh ' : ''}${b.in ? '' : 'l-' + lid(id) + ' '}${a.length > 1 ? 'two' : ''}" aria-pressed="${id === ui.bed}" aria-label="${b.n || id}: ${esc(list([...c.map(k => C[k].n), ...o])) || 'ledig'}${b.in || lid(id) === 'none' ? '' : '. Tunnel: ' + low(LID[lid(id)])}" style="${at(b.r)};${bg ? '--c:' + bg : ''};--k:${c.length === 1 && C[c[0]].k || '#fff'}">${b.n ? 'Växt&shy;hus' : `<b>${id}</b>`}</button>`;
+    return `<button data-b="${id}" class="${b.in ? 'gh ' : ''}${b.in ? '' : 'l-' + lid(id) + ' '}${a.length > 1 ? 'two' : ''}" aria-pressed="${id === ui.bed}" aria-label="${ebed(id)}: ${esc(list([...c.map(k => C[k].n), ...o])) || 'ledig'}${b.in || lid(id) === 'none' ? '' : '. Tunnel: ' + low(LID[lid(id)])}" style="${at(b.r)};${bg ? '--c:' + bg : ''};--k:${c.length === 1 && C[c[0]].k || '#fff'}">${b.n ? 'Växt&shy;hus' : get('name-' + id, '').trim() ? `<b class="own-n">${ebed(id)}</b>` : `<b>${b.s}</b>`}</button>`;
   }).join('') + `<span style="${at([8.9, 6.05, 9.7, 7.35])}">Box</span>`;
   const around = [...crops('runt').map(k => low(C[k].n)), ...others('runt').map(low)];
   $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button> <button class="plain" data-reset="1">Återställ alla bäddar till förslaget</button>`;
   if (B[ui.bed].cabin) { $('bed').innerHTML = drawCabin(); return; }
   const id = ui.bed, b = B[id], c = crops(id), own = others(id), fixed = c.length + own.length > 0 && c.every(k => C[k].per), l = get('last-' + id, ''), max = MAXCROPS;
   const bad = c.includes('tomato') && /tomato|potato/.test(l) || (c.includes('chili') || c.includes('potato')) && /potato|tomato|chili/.test(l);
+  const kin = c.find(k => l && KIN[k] === l);
   const near = c.includes('potato') && beds.some(x => crops(x).includes('tomato'));
   const [w, h] = b.r ? [b.r[2] - b.r[0], b.r[3] - b.r[1]].map(x => Math.round(x * 100)) : [], annual = c.filter(k => !C[k].per), chip = per => Object.entries(C).filter(([, x]) => !!x.per === per).map(([k, x]) => `<button data-c="${k}" aria-pressed="${c.includes(k)}">${x.n}</button>`).join(''), early = c.filter(k => k !== 'cucumber').length || 1;
-  $('bed').innerHTML = `<h3>${b.n || id}${b.in ? ', 260 x 240 cm utvändigt' : b.r ? `, ${w} x ${h} cm` : ''}</h3>
-   <p class="sub">${b.note || (c.length || own.length ? '' : 'Ledig. Välj en eller flera grödor.')} ${fixed && !b.out ? 'Fast bädd: det som växer här står kvar från år till år.' : ''}</p>
+  $('bed').innerHTML = `<h3>${ebed(id)}${b.in ? ', 260 x 240 cm utvändigt' : b.r ? `, ${w} x ${h} cm` : ''}</h3>
+   <p class="sub">${same(id) && b.note || b.out && b.note || (c.length || own.length ? '' : 'Ledig. Välj en eller flera grödor.')} ${fixed && !b.out ? 'Fast bädd: det som växer här står kvar från år till år.' : ''}</p>
+   ${b.name ? `<label class="lab" for="bname">Bäddens namn</label><input type="text" id="bname" maxlength="14" autocomplete="off" placeholder="${b.name}" data-k="name-${id}" value="${esc(get('name-' + id, ''))}"><p class="sub">Lämna tomt för ${b.name}. Hette ${id} förut, och gör det fortfarande i bygganvisningen och på kartan i QGIS.</p>` : ''}
    <div id="pick"><span class="lab">Står kvar år efter år</span><div class="chips">${chip(true)}</div>
    <span class="lab">Sås eller planteras varje år, upp till ${max} sorter</span><div class="chips">${chip(false)}</div></div>
    <label class="lab" for="other">Annat som växer här</label><input type="text" id="other" maxlength="300" autocomplete="off" placeholder="Till exempel: dragon, kronärtskocka" data-k="other-${id}" value="${esc(get('other-' + id, ''))}"><p class="sub">Skriv ett kommatecken mellan varje växt.</p>
    ${b.out ? '' : `<p class="sub">Förslag: ${low(list((b.def || []).map(k => low(C[k].n)))) || 'inget, bädden är ledig'}.</p>${same(id) ? '' : '<button class="plain" data-reset="1">Återställ bädden till förslaget</button>'}`}
-   ${annual.length && b.r && !b.in ? `<p>${annual.map(k => `<b>${C[k].n}:</b> plats för ungefär ${fit(id, k, b.cover ? (k === 'cucumber' ? 1 : early) : annual.length)} plantor, ${dec(C[k].sp)} cm mellan plantorna och ${C[k].row} cm mellan raderna.`).join('<br>')}</p>` : ''}
+   ${annual.length && b.r && !b.in ? `<p>${annual.map(k => `<b>${C[k].n}:</b> plats för ungefär ${fit(id, k, b.cover ? (k === 'cucumber' ? 1 : early) : b.seq && same(id) ? 1 : annual.length)} plantor, ${dec(C[k].sp)} cm mellan plantorna och ${C[k].row} cm mellan raderna.`).join('<br>')}</p>` : ''}
    ${b.out ? '' : b.in ? `<span class="lab">Var växer plantorna?</span><div class="chips"><button data-pots="" aria-pressed="${!get('gh-pots', false)}">I jorden</button><button data-pots="1" aria-pressed="${get('gh-pots', false) === true}">I krukor</button></div>`
      : `<span class="lab">Tunnel med lock</span>${drawLid(lid(id))}<div class="chips">${Object.entries(LID).map(([k, t]) => `<button data-lid="${k}" aria-pressed="${lid(id) === k}">${t}</button>`).join('')}</div>${covered(id) ? '<p class="sub">Regnet når inte dit, så bädden får egna vattningsråd.</p>' : ''}`}
    ${near ? '<p class="warn">Du odlar också tomater ute. Sätt potatisen så långt från dem som möjligt, eller i krukor, på grund av bladmögel.</p>' : ''}
    ${bad ? '<p class="warn">Tomat, chili och potatis delar sjukdomar. Välj en annan bädd, eller byt jord om det är växthuset.</p>' : ''}
-   ${covered(id) && c.includes('squash') ? '<p class="warn">Öppna locket på dagen när squashen blommar, så att bina når den.</p>' : ''}
-   ${b.out ? '' : `<label class="lab" for="last">Vad växte här 2026</label><select id="last">${[['', 'Inte ifyllt'], ['tomato', 'Tomat'], ['potato', 'Potatis'], ['chili', 'Chili'], ['kale', 'Kål'], ['squash', 'Squash'], ['beans', 'Bönor eller ärtor'], ['roots', 'Morötter eller rödbetor'], ['other', 'Något annat'], ['none', 'Inget']].map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select>`}
+   ${kin ? `<p class="warn">${C[kin].n} bör inte växa där något av samma sort växte året innan. Välj en annan bädd om det går.</p>` : ''}
+   ${covered(id) && (c.includes('squash') || c.includes('wsquash')) ? '<p class="warn">Öppna locket på dagen när squashen blommar, så att bina når den.</p>' : ''}
+   ${b.out ? '' : `<label class="lab" for="last">Vad växte här 2026</label><select id="last">${[['', 'Inte ifyllt'], ['tomato', 'Tomat'], ['potato', 'Potatis'], ['chili', 'Chili'], ['kale', 'Kål, rädisor eller pak choi'], ['squash', 'Squash eller gurka'], ['onion', 'Lök eller vitlök'], ['beans', 'Bönor eller ärtor'], ['roots', 'Morötter eller rödbetor'], ['other', 'Något annat'], ['none', 'Inget']].map(([v, t]) => `<option value="${v}" ${v === l ? 'selected' : ''}>${t}</option>`).join('')}</select>`}
    <label class="lab" for="note">${b.out ? 'Anteckningar' : 'Anteckningar för bädden'}</label><textarea id="note" rows="3" maxlength="1500" data-k="note-${id}">${esc(get('note-' + id, ''))}</textarea>`;
 }
 
@@ -204,6 +209,7 @@ function drawCabin() {
 /* ---------- Year ---------- */
 function drawYear() {
   const bar = (x, c, t) => flat(x).map(a => `<i class="${c}" title="${t}" style="left:${a[0] / 12 * 100}%;width:${Math.max(1.5, (Math.min(a[1], 12) - a[0]) / 12 * 100)}%"></i>`).join('');
+  for (const x of document.querySelectorAll('#year [data-bed]')) x.textContent = bed(x.dataset.bed);
   $('title').textContent = 'Året'; $('who').textContent = 'Så, plantera och skörda';
   $('bars').innerHTML = '<div class="mon"><span></span><div>' + 'JFMAMJJASOND'.split('').map(m => `<span>${m}</span>`).join('') + '</div></div>' + ([...used()].map(k => { const c = C[k]; return `<div class="row"><b>${c.n}</b><div>${bar(c.i, 's1', 'Så inomhus')}${bar(c.b, 's2', 'Så i bädden')}${bar(c.p, 's3', 'Plantera ut')}${bar(c.h, 's4', 'Skörda')}</div></div>`; }).join('') || '<p class="sub">Välj grödor under Bäddar först.</p>');
 }
@@ -230,7 +236,8 @@ function check(b) {
 }
 function drawBuild() {
   $('title').textContent = 'Bygg'; $('who').textContent = 'Lock och mått';
-  $('meas').innerHTML = TB.map(b => `<details class="crop" ${get(`m-${b}-w1`) ? 'open' : ''}><summary>${b}</summary><div class="m">${MF.map(([f, t]) => `<label for="m-${b}-${f}">${t}<input type="text" inputmode="decimal" maxlength="10" id="m-${b}-${f}" data-k="m-${b}-${f}" value="${esc(get(`m-${b}-${f}`, ''))}"></label>`).join('')}</div><p class="res" id="r-${b}">${check(b)}</p></details>`).join('');
+  $('meas').innerHTML = TB.map(b => `<details class="crop" ${get(`m-${b}-w1`) ? 'open' : ''}><summary>${ebed(b)}</summary><div class="m">${MF.map(([f, t]) => `<label for="m-${b}-${f}">${t}<input type="text" inputmode="decimal" maxlength="10" id="m-${b}-${f}" data-k="m-${b}-${f}" value="${esc(get(`m-${b}-${f}`, ''))}"></label>`).join('')}</div><p class="res" id="r-${b}">${check(b)}</p></details>`).join('');
+  for (const x of document.querySelectorAll('[data-bed]')) x.textContent = bed(x.dataset.bed);
   $('buildlist').innerHTML = BUILD.map(([id, t, tip]) => jobRow([id, 0, 0, t, tip])).join('');
 }
 

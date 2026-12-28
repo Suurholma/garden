@@ -51,6 +51,7 @@ input[type=text],input[type=number],select,textarea{width:100%;min-height:46px;b
 .map button b{position:relative;z-index:1;font-weight:inherit}.map .l-on b{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 4px #000}
 .map .l-plan,.tun .l-plan{border:3px dashed #f3d9a8}.map .l-open,.tun .l-open,.map .l-on,.tun .l-on{border:3px solid #f3d9a8}
 .map .l-on::before,.tun .l-on::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#fff 0 2px,rgba(205,232,250,.4) 2px 10px)}
+.map .own-n{font-size:10px;line-height:1.05;overflow-wrap:anywhere;hyphens:auto}
 .tun{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:14px}.tun span{display:flex;align-items:center;gap:6px}.tun i{position:relative;box-sizing:border-box;width:22px;height:30px;background:var(--soil);border:3px solid #2b1b11;border-radius:3px}
 .map span{background:#3d4549;color:#fff}.map .per{background:#3f6e3a}
 .panel{background:var(--card);border-radius:10px;padding:16px;margin-bottom:14px}
@@ -136,11 +137,10 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
   <div class="cal" id="bars"></div>
   <h2>Fyll luckorna</h2>
   <ul class="facts">
-    <li><b>B03</b><span>Täckt sallad till juni, sedan gurka.</span></li>
+    <li><b data-bed="B03">Norr 3</b><span>Täckt sallad till juni, sedan gurka.</span></li>
     <li><b>Växthuset</b><span>Chili och tomat till slutet av september, sedan vintersallad.</span></li>
     <li><b>Efter löken</b><span>Pak choi i slutet av juli eller början av augusti.</span></li>
-    <li><b>Efter potatisen</b><span>Grönkål senast i mitten av juli, med 35 till 40 cm avstånd. Tryck till jorden runt den, annars välter höststormarna den.</span></li>
-    <li><b>Efter ärtor eller bönor</b><span>Vitlök i oktober.</span></li>
+    <li><b>Grönkålen</b><span>Tryck till jorden runt plantorna, annars välter höststormarna dem.</span></li>
   </ul>
   <h2>Göteborg och boken</h2>
   <p>Bokens trädgård ligger i Aberystwyth på Wales kust. Så här mycket flyttas dess kalender här, räknat på nattemperaturen. Första siffran är Göteborgs centrum, den andra Landvetter.</p>
@@ -177,15 +177,15 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
 
 <section id="build" role="tabpanel" hidden>
   <h2>Locket</h2>
-  <p>Samma sorts lock till alla fyra täckta bäddar: en träram med böjd vattenslang i borrade hål och ett enda plastark. Börja med B03 och gör sedan de andra.</p>
+  <p>Samma sorts lock till alla fyra täckta bäddar: en träram med böjd vattenslang i borrade hål och ett enda plastark. Börja med <span data-bed="B03">Norr 3</span> och gör sedan de andra.</p>
   <ul class="facts">
     <li><b>Ram</b><span>Furu, 45 x 45 mm, lika stor som bädden.</span></li>
     <li><b>Bågar</b><span>20 mm vattenslang (PEM-slang), nertryckt i hål i de två långsidorna. Ungefär 50 cm mellan bågarna.</span></li>
     <li><b>Plast</b><span>Ett ark, fastklämt under en tunn träribba på varje långsida. Rulla upp gavlarna för att vädra.</span></li>
     <li><b>Gångjärn</b><span>Vanliga dörrgångjärn på ena långsidan och två små skjutreglar på den andra.</span></li>
-    <li><b>Stöd</b><span>En träpinne i varje ände håller locket öppet. Dra åt båda vingmuttrarna innan du släpper. Öppna bara i lugnt väder (vindbyar under ungefär 4 m/s), och var två om B09.</span></li>
-    <li><b>Kompost</b><span>Till B03: ungefär 200 liter höjer jorden 10 cm. Sluta 3 cm under kanten.</span></li>
-    <li><b>Vatten</b><span>Regnet når inte in. Välj Ja för locket under Bäddar när det är stängt, så följer vattningsrådet med.</span></li>
+    <li><b>Stöd</b><span>En träpinne i varje ände håller locket öppet. Dra åt båda vingmuttrarna innan du släpper. Öppna bara i lugnt väder (vindbyar under ungefär 4 m/s), och var två om <b data-bed="B09">Söder 2</b>.</span></li>
+    <li><b>Kompost</b><span>Till <b data-bed="B03">Norr 3</b>: ungefär 200 liter höjer jorden 10 cm. Sluta 3 cm under kanten.</span></li>
+    <li><b>Vatten</b><span>Regnet når inte in. Välj Byggd, stängd under Bäddar när locket är stängt, så följer vattningsrådet med.</span></li>
   </ul>
   <p><a href="https://claude.ai/artifact/P7f4fCNhkvUvdKPiRxu3pe">Bygganvisning med kaplista</a> (på engelska), anpassad efter dina egna mått. Fiberduk över salladen frostnätter hjälper mer än plasten.</p>
   <h2>Mät bäddarna</h2>
