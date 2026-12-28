@@ -10,9 +10,9 @@ function run({ on = [], broken = false, test: hand = false, code = 'secretsecret
   assert.equal(r.status, 0, r.stderr); assert.ok(!r.stdout.includes('secretsecret'), 'the code must never be printed'); return r.stdout;
 }
 test('nothing planted: silent', () => assert.match(run({}), /Nothing planted yet/));
-test('planted: warns, and the temporary sign-in is removed', () => { const o = run({ on: ['tom5'] }); assert.match(o, /: frost, -3/); assert.match(o, /signed out/); });
-test('tender crops cleared: silent', () => assert.match(run({ on: ['tom5', 'frost'] }), /season is over/));
-test('planted but warm: silent', () => assert.match(run({ on: ['tom5'], temp: 12 }), /No frost in sight/));
+test('planted: warns, and the temporary sign-in is removed', () => { const o = run({ on: ['squ2'] }); assert.match(o, /: frost, -3/); assert.match(o, /signed out/); });
+test('tender crops cleared: silent', () => assert.match(run({ on: ['squ2', 'frost'] }), /season is over/));
+test('planted but warm: silent', () => assert.match(run({ on: ['squ2'], temp: 12 }), /No frost in sight/));
 test('ticks can not be read: warns by date anyway', () => assert.match(run({ broken: true }), /: frost, -3/));
 test('no code: goes by date', () => assert.match(run({ code: '' }), /: frost, -3/));
 test('started by hand: always a test', () => assert.match(run({ hand: true, test: true }), /Test av frostmejlet/));

@@ -221,6 +221,8 @@ function drawYear() {
 /* ---------- Crops ---------- */
 const seedLink = s => `<a href="${seedUrl(s[1])}">${s[2]}</a>`;
 const seedLi = s => `<li>${seedLink(s)} <span class="sub">(${low(s[4])}, ${s[3]} dagar)</span><br>${names(s[5])}</li>`;
+/** Packets we know about that were never put in. One that was removed stays removed. */
+const homeMissing = () => HOME.map((h, i) => [homeId(i), ...h]).filter(([id]) => !(id in data.kv));
 const packName = p => esc(p.name) + (p.year ? ` (bäst före ${p.year})` : '');
 function drawSeeds() {
   const mine = packs(data.kv).sort((a, b) => a.name.localeCompare(b.name, 'sv')), left = toBuy(data.kv), base = SEEDS.filter(s => s[6]), more = SEEDS.filter(s => !s[6]), old = $('pc').value, year = new Date().getFullYear();
@@ -229,7 +231,7 @@ function drawSeeds() {
   if (newPack !== null && mine.some(p => p.crop === newPack)) { open.push(newPack); newPack = null; }
   $('packsum').textContent = `Fröpåsar hemma (${mine.length})`; $('seedsum').textContent = `Fröer att köpa (${left.length} kvar)`;
   $('packs').innerHTML = [...Object.keys(C), ''].map(k => { const P = mine.filter(p => p.crop === k); return P.length ? `<details data-k="${k}" ${open.includes(k) ? 'open' : ''}><summary>${k ? C[k].n : 'Annat'} (${P.length})</summary><ul class="ck">${P.map(p => `<li class="own"><span class="pack"><b>${esc(p.name)}</b><span class="tip"><label>Bäst före <input type="text" class="py" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="år" data-year="${esc(p.id)}" aria-label="Bäst före, år, ${esc(p.name)}" value="${p.year || ''}"></label>${p.year && p.year < year ? ' Gammalt: provgro några frön först.' : ''}</span></span><button class="plain" data-del="${esc(p.id)}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></li>`).join('')}</ul></details>` : ''; }).join('') || '<p class="sub">Inga påsar inlagda än.</p>';
-  $('homeadd').hidden = HOME.some((h, i) => homeId(i) in data.kv);
+  const add = homeMissing().length; $('homeadd').hidden = !add; $('homeadd').textContent = `Lägg in ${add} påsar från fotona och beställningen`;
   const row = s => { const own = mine.filter(p => p.crop === s[0]); return `<li class="own"><label><input type="checkbox" id="seed-${s[1]}" ${get('seed-' + s[1], false) === true ? 'checked' : ''}><span><b>${s[2]}</b><span class="tip">${C[s[0]].n}, ${low(s[4])}${own.length ? '. Ni har redan: ' + own.map(packName).join(', ') : ''}</span></span></label><a href="${seedUrl(s[1])}" aria-label="${s[2]} i butiken">Butik</a></li>`; };
   $('seeds').innerHTML = `<p>Bocka av påsar ni har. Allt finns hos Runåbergs fröer, ${SEED_PRICE} kr per påse, och fanns i lager ${SEED_DATE}. Varför just de här sorterna står vid varje gröda längre ner.</p>
    <span class="lab">Grundlista: ${left.length ? `${left.length} av ${base.length} kvar att köpa, ${left.length * SEED_PRICE} kr` : 'allt finns hemma'}</span><ul class="ck">${base.map(row).join('')}</ul>
@@ -331,7 +333,7 @@ const addPack = () => {
   put('pack-' + Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), packText($('pc').value, year, name)); toast(`${name} är inlagd.`);
 };
 $('padd').addEventListener('click', addPack); for (const x of ['pn', 'py']) $(x).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPack(); } });
-$('homeadd').addEventListener('click', () => { HOME.forEach(([crop, name], i) => put(homeId(i), packText(crop, '', name))); toast(`${HOME.length} påsar är inlagda. Fyll i bäst före-året när ni går igenom dem.`); });
+$('homeadd').addEventListener('click', () => { const add = homeMissing(); for (const [id, crop, name] of add) put(id, packText(crop, '', name)); toast(`${add.length} påsar är inlagda. Fyll i bäst före-året när ni går igenom dem.`); });
 on('packs', (b, s) => { if (!s.del) return; const k = 'pack-' + s.del, was = get(k, ''); put(k, ''); toast('Borttagen.', [['Ångra', () => put(k, was)]]); });
 on('todolist', (b, s) => { if (!s.del) return; const k = 'todo-' + s.del, was = get(k, ''); put(k, ''); toast('Borttaget.', [['Ångra', () => put(k, was)]]); });
 on('visit', () => { const day = local(Date.now()).date, mine = entries('visit').find(e => e.what === day && e.by === ui.name); if (mine) store.remove(mine.id); else if (!ui.name) openJoin(); else store.add(entry('visit', day)); });

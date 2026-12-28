@@ -77,7 +77,7 @@ test('no frost warning before the first planting is ticked, and none after the t
   const now = Date.parse('2027-04-20T10:00:00Z'), D = [{ date: '2027-04-20', tmin: -3, tmax: 8, night: { t: -3, cloud: 0, wind: 1 } }];
   const f = on => { const p = planted(id => on.includes(id)); return warnings(D, now, { blight: false, ...p }).filter(w => w.id === 'frost' || w.id === 'hard'); };
   assert.equal(f([]).length, 0); assert.equal(f(['seeds', 'tom1', 'cov3']).length, 0);
-  assert.equal(f(['rad1'])[0].level, 'amber'); assert.equal(f(['tom5'])[0].level, 'red'); assert.equal(f(['tom5', 'frost']).length, 0);
+  assert.equal(f(['rad1'])[0].level, 'amber'); assert.equal(f(['squ2'])[0].level, 'red'); assert.equal(f(['squ2', 'frost']).length, 0);
 });
 test('the lists fit together: known crops, unique ids, keys short enough for the database rules', () => {
   const known = k => !k || ['cover', 'cabin', 'gh'].includes(k) || Object.hasOwn(C, k);
@@ -136,16 +136,16 @@ test('bed names people type are escaped wherever they are put into the page', as
 });
 test('seed box: ticks lower what is left to buy, own packets are read back, odd data is harmless', () => {
   const base = SEEDS.filter(s => s[6]), v = x => ({ v: x });
-  assert.equal(toBuy({}).length, base.length); assert.equal(toBuy({ ['seed-' + base[0][1]]: v(true), ['seed-' + base[1][1]]: v(false) }).length, base.length - 1);
+  assert.equal(toBuy({}).length, base.length); assert.equal(toBuy({ ['seed-' + base[0][1]]: v(true) }).length, base.length - 1); assert.equal(toBuy({ ['seed-' + base[0][1]]: v(false) }).length, base.length);
   assert.deepEqual(packs({ 'pack-a': v(packText('carrot', '2028', 'Nantes | tidig')), 'pack-b': v(''), 'pack-c': v(packText('', '', 'Dill')), 'todo-x': v('carrot|2028|nej') }),
     [{ id: 'a', crop: 'carrot', year: 2028, name: 'Nantes | tidig' }, { id: 'c', crop: '', year: 0, name: 'Dill' }]);
   assert.deepEqual(packs({ 'pack-d': v(true), 'pack-e': null, 'pack-f': v('__proto__|<b>|X') }), [{ id: 'f', crop: '', year: 0, name: 'X' }]);
 });
-test('packets at home: known crops, 42 of them, survive saving, and the shopping list skips nothing that is missing', () => {
-  assert.equal(HOME.length, 42); assert.equal(new Set(HOME.map(h => h[1])).size, 42);
+test('packets at home: known crops, 51 of them, survive saving, and the shopping list skips nothing that is missing', () => {
+  assert.equal(HOME.length, 51); assert.equal(new Set(HOME.map(h => h[1])).size, 51);
   assert.ok(HOME.every(h => (h[0] === '' || Object.hasOwn(C, h[0])) && h[1].length <= 60 && !h[1].includes('|')));
   const kv = Object.fromEntries(HOME.map(([c, n], i) => [homeId(i), { v: packText(c, '', n) }]));
-  assert.deepEqual(packs(kv).map(p => [p.crop, p.name]), HOME); assert.equal(toBuy({}).length, 10);
+  assert.deepEqual(packs(kv).map(p => [p.crop, p.name]), HOME); assert.equal(toBuy({}).length, 1);
   for (const s of SEEDS.filter(s => [397, 670, 694, 243, 38, 733, 360, 981].includes(s[1]))) assert.ok(!s[6] && HOME.some(h => h[0] === s[0]), s[2]);
 });
 test('mixed beds: fillers are in the plan of their bed, sweet pea is kept from the peas, tender basil gets frost warnings', () => {
@@ -167,4 +167,9 @@ test('season picture: twelve different pictures, seeds first, harvest in autumn,
 test('offline copy: every file the page loads is in the list', async () => {
   const fs = await import('node:fs'), read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), sw = read('sw.js');
   for (const [, f] of read('app.js').matchAll(/from '\.\/([\w.]+)'/g)) assert.ok(sw.includes(`'./${f}'`), f);
+});
+test('salad bed: Söder 3 is sown in parts, and every job that plants something is known to the frost warnings', () => {
+  assert.deepEqual(B.B05.def, ['lettuce', 'spen']); const ids = new Set(JOBS.map(j => j[0]));
+  for (const id of ['sal1', 'let2', 'spe2', 'aub1', 'aub2']) assert.ok(ids.has(id), id);
+  assert.deepEqual(planted(id => id === 'aub2'), { any: true, tender: ['aub'], indoors: ['aub'] }); assert.equal(planted(id => id === 'sal1').any, true);
 });
