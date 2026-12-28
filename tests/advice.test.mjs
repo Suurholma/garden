@@ -173,3 +173,11 @@ test('salad bed: Söder 3 is sown in parts, and every job that plants something 
   for (const id of ['sal1', 'let2', 'spe2', 'aub1', 'aub2']) assert.ok(ids.has(id), id);
   assert.deepEqual(planted(id => id === 'aub2'), { any: true, tender: ['aub'], indoors: ['aub'] }); assert.equal(planted(id => id === 'sal1').any, true);
 });
+test('leftover packets: every vegetable packet at home has a place, pots get frost warnings, second crops wait for the peas', () => {
+  const plan = new Set(Object.values(B).flatMap(b => b.def || [])), none = HOME.filter(h => !plan.has(h[0])).map(h => h[1]);
+  assert.deepEqual(none, ['Kalibos, spetskål', 'Rucola', 'Senapssallad', 'Rödklöver, gröngödsling', 'Vitklöver, gröngödsling']);   // named in the bed notes or a job
+  const text = Object.values(B).map(b => b.note || '').join() + JOBS.map(j => j[4]).join(); for (const w of ['Kalibos', 'rucola', 'senapssallad', 'rödklöver', 'Vitklöver', 'Duo', 'Yellow Pearshaped', 'Lerchenzungen', 'Kader']) assert.ok(text.includes(w), w);
+  assert.deepEqual(planted(id => id === 'pot4'), { any: true, tender: ['tomato'], indoors: [] });
+  assert.ok(C.fennel.p[0] >= C.peas.h[0] && B.B10.def.length <= 6); assert.equal(new Set(JOBS.map(j => j[0])).size, JOBS.length);
+  assert.equal(packs({ 'pack-h21': { v: '||Preludio F1, fänkål' } })[0].crop, 'fennel');                                               // saved before fennel was a crop
+});

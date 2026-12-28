@@ -58,7 +58,7 @@ function ago(ms) {
 /* ---------- Today ---------- */
 const beds = Object.keys(B).filter(b => b !== 'greenhouse' && !B[b].out).sort((a, b) => B[a].s < B[b].s ? -1 : 1);   // in name order
 function plan() {
-  const out = k => beds.some(b => crops(b).includes(k)) && growing(k, pos(), k === 'potato' ? .7 : 0), P = planted(done), name = k => low(C[k].n);
+  const out = k => [...beds, 'krukor'].some(b => crops(b).includes(k)) && growing(k, pos(), k === 'potato' ? .7 : 0), P = planted(done), name = k => low(C[k].n);
   return {
     any: P.any, tender: P.tender.map(name), indoors: P.indoors.map(name), salad: done('ws2'), lids: beds.some(b => ['open', 'on'].includes(lid(b))), blight: ['potato', 'tomato'].some(out)
   };
@@ -175,7 +175,8 @@ function drawBeds() {
     return `<button data-b="${id}" class="${b.in ? 'gh ' : ''}${b.in ? '' : 'l-' + lid(id) + ' '}${a.length > 1 ? 'two' : ''}" aria-pressed="${id === ui.bed}" aria-label="${ebed(id)}: ${esc(list([...c.map(k => C[k].n), ...o])) || 'ledig'}${b.in || lid(id) === 'none' ? '' : '. Tunnel: ' + low(LID[lid(id)])}" style="${at(b.r)};${bg ? '--c:' + bg : ''};--k:${c.length === 1 && C[c[0]].k || '#fff'}">${b.n ? 'Växt&shy;hus' : get('name-' + id, '').trim() ? `<b class="own-n">${ebed(id)}</b>` : `<b>${b.s}</b>`}</button>`;
   }).join('') + `<span style="${at([8.9, 6.05, 9.7, 7.35])}">Box</span>`;
   const around = [...crops('runt').map(k => low(C[k].n)), ...others('runt').map(low)];
-  $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button> <button class="plain" data-reset="1">Återställ alla bäddar till förslaget</button>`;
+  const pot = [...crops('krukor').map(k => low(C[k].n)), ...others('krukor').map(low)];
+  $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="krukor" aria-pressed="${ui.bed === 'krukor'}">Krukor${pot.length ? ': ' + esc(list(pot)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button> <button class="plain" data-reset="1">Återställ alla bäddar till förslaget</button>`;
   if (B[ui.bed].cabin) { $('bed').innerHTML = drawCabin(); return; }
   const id = ui.bed, b = B[id], c = crops(id), own = others(id), fixed = c.length + own.length > 0 && c.every(k => C[k].per), l = get('last-' + id, ''), max = MAXCROPS;
   const bad = c.includes('tomato') && /tomato|potato/.test(l) || (c.includes('chili') || c.includes('potato')) && /potato|tomato|chili/.test(l);
