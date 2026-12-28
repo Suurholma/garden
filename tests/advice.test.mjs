@@ -211,3 +211,7 @@ test('pot places: inside the fence, clear of beds, greenhouse, box and bridge', 
   assert.deepEqual([...POTS.flatMap(p => p.k)].sort(), [...B.krukor.def].sort());
 });
 test('pots at the east fence leave the path they promise', () => { const p = POTS.find(p => p.n === 'Östra staketet'); assert.match(p.t, /80 cm gång/); assert.ok(p.r[0] - Math.max(B.B04.r[2], B.B08.r[2]) >= .8); });
+test('outdoor tomatoes are sown about 8 to 12 weeks before 1 to 15 June, well after the chili', () => {
+  const [a, b] = C.tomato.i, j = JOBS.find(x => x[0] === 'tom1'), out = JOBS.find(x => x[0] === 'pot4'); assert.equal(j[5], '25 mars till 7 april'); assert.equal(out[5], '1 till 15 juni');
+  assert.deepEqual([Math.floor(a), Math.floor(b)], [j[1], j[2]]); assert.ok(a > C.chili.i[1] + 1);
+});
