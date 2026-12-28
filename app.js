@@ -2,7 +2,7 @@
 import { firebaseConfig } from './config.js';
 import { openLocal, openShared, openWaiting, readLocal, LOCAL } from './store.js';
 import { URLS, ZONES, toDays, water, warnings, local, addDays, gap } from './advice.js';
-import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, packs, packText, toBuy, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
+import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, packs, packText, toBuy, HOME, homeId, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
 
 const $ = i => document.getElementById(i), YEAR = 2027;
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -152,6 +152,8 @@ function drawMonth() {
 function fit(b, k, share) { const [w, l] = cm(b).slice().sort((a, c) => a - c), c = C[k]; return Math.max(1, Math.floor(w / c.row + .15)) * Math.max(1, Math.floor(l / share / c.sp + .15)); }
 /** What the bed holds after a reset: the plan's crops, and the perennials that already stand there. */
 const suggested = b => [...crops(b).filter(k => C[k].per), ...(B[b].def || [])];
+/** Fillers along the edge or between the rows: they take no share of the bed. */
+const edge = (b, k) => !!C[k].edge || same(b) && !!B[b].edge?.includes(k);
 const same = b => suggested(b).slice().sort().join() === crops(b).slice().sort().join();
 function reset(list) {
   const was = list.filter(b => !same(b)).map(b => [b, crops(b).join(',')]);
@@ -178,7 +180,7 @@ function drawBeds() {
   const bad = c.includes('tomato') && /tomato|potato/.test(l) || (c.includes('chili') || c.includes('potato')) && /potato|tomato|chili/.test(l);
   const kin = c.find(k => l && KIN[k] === l);
   const near = c.includes('potato') && beds.some(x => crops(x).includes('tomato'));
-  const [w, h] = b.r ? [b.r[2] - b.r[0], b.r[3] - b.r[1]].map(x => Math.round(x * 100)) : [], annual = c.filter(k => !C[k].per), chip = per => Object.entries(C).filter(([, x]) => !!x.per === per).map(([k, x]) => `<button data-c="${k}" aria-pressed="${c.includes(k)}">${x.n}</button>`).join(''), early = c.filter(k => k !== 'cucumber').length || 1;
+  const [w, h] = b.r ? [b.r[2] - b.r[0], b.r[3] - b.r[1]].map(x => Math.round(x * 100)) : [], annual = c.filter(k => !C[k].per && !edge(id, k)), chip = per => Object.entries(C).filter(([, x]) => !!x.per === per).map(([k, x]) => `<button data-c="${k}" aria-pressed="${c.includes(k)}">${x.n}</button>`).join(''), early = c.filter(k => k !== 'cucumber').length || 1;
   $('bed').innerHTML = `<h3>${ebed(id)}${b.in ? ', 260 x 240 cm utvändigt' : b.r ? `, ${w} x ${h} cm` : ''}</h3>
    <p class="sub">${same(id) && b.note || b.out && b.note || (c.length || own.length ? '' : 'Ledig. Välj en eller flera grödor.')} ${fixed && !b.out ? 'Fast bädd: det som växer här står kvar från år till år.' : ''}</p>
    ${b.name ? `<label class="lab" for="bname">Bäddens namn</label><input type="text" id="bname" maxlength="14" autocomplete="off" placeholder="${b.name}" data-k="name-${id}" value="${esc(get('name-' + id, ''))}"><p class="sub">Lämna tomt för ${b.name}. Hette ${id} förut, och gör det fortfarande i bygganvisningen och på kartan i QGIS.</p>` : ''}
@@ -222,7 +224,8 @@ const packName = p => esc(p.name) + (p.year ? ` (bäst före ${p.year})` : '');
 function drawSeeds() {
   const mine = packs(data.kv).sort((a, b) => a.name.localeCompare(b.name, 'sv')), left = toBuy(data.kv), base = SEEDS.filter(s => s[6]), more = SEEDS.filter(s => !s[6]), old = $('pc').value, year = new Date().getFullYear();
   $('pc').innerHTML = Object.keys(C).map(k => `<option value="${k}">${C[k].n}</option>`).join('') + '<option value="">Annat</option>'; if (old) $('pc').value = old;
-  $('packs').innerHTML = [...Object.keys(C), ''].map(k => { const P = mine.filter(p => p.crop === k); return P.length ? `<span class="lab">${k ? C[k].n : 'Annat'}</span><ul class="ck">${P.map(p => `<li class="own"><span class="pack"><b>${esc(p.name)}</b>${p.year ? `<span class="tip">Bäst före ${p.year}${p.year < year ? '. Gammalt: provgro några frön först.' : ''}</span>` : ''}</span><button class="plain" data-del="${esc(p.id)}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></li>`).join('')}</ul>` : ''; }).join('') || '<p class="sub">Inga påsar inlagda än.</p>';
+  $('packs').innerHTML = [...Object.keys(C), ''].map(k => { const P = mine.filter(p => p.crop === k); return P.length ? `<span class="lab">${k ? C[k].n : 'Annat'}</span><ul class="ck">${P.map(p => `<li class="own"><span class="pack"><b>${esc(p.name)}</b><span class="tip"><label>Bäst före <input type="text" class="py" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="år" data-year="${esc(p.id)}" aria-label="Bäst före, år, ${esc(p.name)}" value="${p.year || ''}"></label>${p.year && p.year < year ? ' Gammalt: provgro några frön först.' : ''}</span></span><button class="plain" data-del="${esc(p.id)}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></li>`).join('')}</ul>` : ''; }).join('') || '<p class="sub">Inga påsar inlagda än.</p>';
+  $('homeadd').hidden = HOME.some((h, i) => homeId(i) in data.kv);
   const row = s => { const own = mine.filter(p => p.crop === s[0]); return `<li class="own"><label><input type="checkbox" id="seed-${s[1]}" ${get('seed-' + s[1], false) === true ? 'checked' : ''}><span><b>${s[2]}</b><span class="tip">${C[s[0]].n}, ${low(s[4])}${own.length ? '. Ni har redan: ' + own.map(packName).join(', ') : ''}</span></span></label><a href="${seedUrl(s[1])}" aria-label="${s[2]} i butiken">Butik</a></li>`; };
   $('seeds').innerHTML = `<p>Bocka av påsar ni har. Allt finns hos Runåbergs fröer, ${SEED_PRICE} kr per påse, och fanns i lager ${SEED_DATE}. Varför just de här sorterna står vid varje gröda längre ner.</p>
    <span class="lab">Grundlista: ${left.length ? `${left.length} av ${base.length} kvar att köpa, ${left.length * SEED_PRICE} kr` : 'allt finns hemma'}</span><ul class="ck">${base.map(row).join('')}</ul>
@@ -321,6 +324,7 @@ const addPack = () => {
   put('pack-' + Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), packText($('pc').value, year, name)); toast(`${name} är inlagd.`);
 };
 $('padd').addEventListener('click', addPack); for (const x of ['pn', 'py']) $(x).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPack(); } });
+$('homeadd').addEventListener('click', () => { HOME.forEach(([crop, name], i) => put(homeId(i), packText(crop, '', name))); toast(`${HOME.length} påsar är inlagda. Fyll i bäst före-året när ni går igenom dem.`); });
 on('packs', (b, s) => { if (!s.del) return; const k = 'pack-' + s.del, was = get(k, ''); put(k, ''); toast('Borttagen.', [['Ångra', () => put(k, was)]]); });
 on('todolist', (b, s) => { if (!s.del) return; const k = 'todo-' + s.del, was = get(k, ''); put(k, ''); toast('Borttaget.', [['Ångra', () => put(k, was)]]); });
 on('visit', () => { const day = local(Date.now()).date, mine = entries('visit').find(e => e.what === day && e.by === ui.name); if (mine) store.remove(mine.id); else if (!ui.name) openJoin(); else store.add(entry('visit', day)); });
@@ -342,7 +346,12 @@ on('hadd', () => {
   if (!/^\d*\.?\d+$/.test(t) || !(n > 0 && n < 1000)) return toast('Skriv en vikt i kilo, till exempel 0,4.');
   $('hk').value = ''; $('hk').blur(); const id = store.add(entry('kg', k, { n })); toast(`${cropName(k)}: ${dec(n)} kg tillagt.`, [['Ångra', () => store.remove(id)]]);
 });
-document.addEventListener('change', e => { const t = e.target; if (t.type === 'checkbox' && /^(t|done|seed)-/.test(t.id)) put(t.id, t.checked); else if (t.id === 'last') { t.blur(); put('last-' + ui.bed, t.value); } });
+document.addEventListener('change', e => { const t = e.target; if (t.type === 'checkbox' && /^(t|done|seed)-/.test(t.id)) put(t.id, t.checked); else if (t.id === 'last') { t.blur(); put('last-' + ui.bed, t.value); }
+  else if (t.dataset.year) {
+    const p = packs(data.kv).find(x => x.id === t.dataset.year), y = t.value.trim(); if (!p) return;
+    if (y && !/^20\d\d$/.test(y)) { t.value = p.year || ''; return toast('Skriv året med fyra siffror, till exempel 2028.'); }
+    put('pack-' + p.id, packText(p.crop, y, p.name));
+  } });
 /* text fields: save shortly after the last key, and at once when leaving the field or the app */
 const late = new Map();
 const flush = k => { const x = late.get(k); if (x) { clearTimeout(x.t); late.delete(k); put(k, x.v); } };

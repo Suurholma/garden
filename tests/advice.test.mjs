@@ -1,5 +1,5 @@
 /* Run: node --test tests/*.mjs */
-import { planted, C, JOBS, ROUNDS, B, BUILD, KIN, SEEDS, seedUrl, packs, packText, toBuy, bedText } from '../data.js';
+import { planted, C, JOBS, ROUNDS, B, BUILD, KIN, SEEDS, seedUrl, packs, packText, toBuy, HOME, homeId, bedText } from '../data.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { sunMm, et0, balance, water, warnings, frostLevel, toDays, local, addDays, gap, ZONES } from '../advice.js';
 const plan = { any: true, tender: [], indoors: [], blight: false, covers: false };
@@ -121,7 +121,7 @@ test('lamp stand: the cut list fits the size on the drawing and the wood on the 
 });
 test('seeds: every planned annual has a basic variety, nothing twice, none for what grows elsewhere', () => {
   const plan = new Set(Object.values(B).flatMap(b => b.def || [])), base = new Set(SEEDS.filter(s => s[6]).map(s => s[0]));
-  for (const k of plan) if (!C[k].per && k !== 'onion') assert.ok(base.has(k), k);                       // onion is bought as sets
+  for (const k of plan) if (!C[k].per && k !== 'onion') assert.ok(base.has(k) || HOME.some(h => h[0] === k), k);                       // onion is bought as sets
   assert.equal(new Set(SEEDS.map(s => s[1])).size, SEEDS.length); assert.equal(new Set(SEEDS.map(s => s[2])).size, SEEDS.length);
   for (const s of SEEDS) { assert.ok(Object.hasOwn(C, s[0]) && !['potato', 'garlic'].includes(s[0]), s[2]); assert.match(seedUrl(s[1]), /^https:\/\/www\.runabergsfroer\.se\/\?p=\d+$/); assert.ok(s[3] > 0 && s[4] && s[5]); assert.ok(!Object.values(B).some(b => b.name && s[5].includes(b.name)), s[2]); }   // bed ids, so a renamed bed is right
 });
@@ -140,4 +140,16 @@ test('seed box: ticks lower what is left to buy, own packets are read back, odd 
   assert.deepEqual(packs({ 'pack-a': v(packText('carrot', '2028', 'Nantes | tidig')), 'pack-b': v(''), 'pack-c': v(packText('', '', 'Dill')), 'todo-x': v('carrot|2028|nej') }),
     [{ id: 'a', crop: 'carrot', year: 2028, name: 'Nantes | tidig' }, { id: 'c', crop: '', year: 0, name: 'Dill' }]);
   assert.deepEqual(packs({ 'pack-d': v(true), 'pack-e': null, 'pack-f': v('__proto__|<b>|X') }), [{ id: 'f', crop: '', year: 0, name: 'X' }]);
+});
+test('packets at home: known crops, 42 of them, survive saving, and the shopping list skips nothing that is missing', () => {
+  assert.equal(HOME.length, 42); assert.equal(new Set(HOME.map(h => h[1])).size, 42);
+  assert.ok(HOME.every(h => (h[0] === '' || Object.hasOwn(C, h[0])) && h[1].length <= 60 && !h[1].includes('|')));
+  const kv = Object.fromEntries(HOME.map(([c, n], i) => [homeId(i), { v: packText(c, '', n) }]));
+  assert.deepEqual(packs(kv).map(p => [p.crop, p.name]), HOME); assert.equal(toBuy({}).length, 10);
+  for (const s of SEEDS.filter(s => [397, 670, 694, 243, 38, 733, 360, 981].includes(s[1]))) assert.ok(!s[6] && HOME.some(h => h[0] === s[0]), s[2]);
+});
+test('mixed beds: fillers are in the plan of their bed, sweet pea is kept from the peas, tender basil gets frost warnings', () => {
+  for (const [id, b] of Object.entries(B)) for (const k of b.edge || []) assert.ok(b.def.includes(k), id);
+  for (const b of Object.values(B)) if (b.def) assert.ok(b.def.length <= 6 && b.def.some(k => !C[k].edge));
+  assert.match(C.peas.care.join(), /luktärt/i); assert.match(B.B10.note, /Ingen luktärt/); assert.deepEqual(planted(id => id === 'bas2').tender, ['basil']);
 });
