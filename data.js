@@ -54,9 +54,10 @@ export const FRAME={x:5.3,y:.4,w:12.1,h:8.8};
    Chosen from Runåbergs fröer; stock, price and days read from the product pages on 28 December 2026. */
 export const SEED_PRICE=55, SEED_DATE='28 december 2026', seedUrl=id=>`https://www.runabergsfroer.se/?p=${id}`;
 export const SEEDS=[
- ['chili',856,'Sibirisk chili',58,'Tidig','Kompakt planta för kallväxthus, ofta 30 till 40 starka frukter på varje. Bra att torka.',1],
- ['chili',396,'Hot Lemon',65,'Rolig','Gul och stark med tydlig citronsmak. 60 till 70 cm hög i växthus.'],
- ['chili',961,'Shishito',64,'Mild','Många milda frukter som steks hela och gröna.'],
+ ['chili',695,'Bulgarian Carrot',58,'Tidig','Till sås. Orange, 6 till 7 cm och starkare än jalapeño, ofta 20 till 30 frukter på en kompakt planta.',1],
+ ['chili',397,'Anaheim M',68,'Stor och mild','Till sås: ger mängden, medan de starka ger hettan. Frukter på 15 till 20 cm, gröna först och röda efter ungefär 95 dagar. Blir upp till en meter hög.',1],
+ ['chili',396,'Hot Lemon',65,'Rolig','Till gul sås. Stark med tydlig citronsmak. 60 till 70 cm hög i växthus.'],
+ ['chili',797,'Habanero Tropical',75,'Rolig','Till riktigt het och fruktig sås. Osäkrast här: behöver mer värme och längre tid inne än de andra, så den varmaste platsen i växthuset.'],
  ['tomato',670,'Chilega',62,'Tidig till sen','Till växthuset. Mycket söt körsbärstomat som börjar tidigt och håller på länge. Hög, så bind upp den.',1],
  ['tomato',730,'Koralik',64,'Tidig till sen','Till bädden B05. Stod frisk på västkusten när butikens andra sorter fick bladmögel. Gödsla lagom, annars blir den för hög för locket.',1],
  ['tomato',422,'Cheerio',55,'Tidig','Till bädden. Körsbärstomat på buskig planta som tål kyligt väder bättre än de flesta.'],
@@ -90,6 +91,14 @@ export const SEEDS=[
  ['wsalad',981,'Étampes',60,'Vinter','Butiken skördar den i februari. Så dubbelt så tätt: årets frö gror sämre än vanligt.',1],
  ['wsalad',8,'Kyona/Mizuna',40,'Höst och vår','Mild och snabb. Klipp ner den så växer den ut igen.'],
  ['wsalad',9,'Tatsoi',45,'Höst','Låga mörkgröna rosetter som tål en hel del frost.']];
+
+/* The seed box. kv: seed-<product number> is the tick "we have it", pack-<id> an own packet as crop|year|name ('' when removed). */
+export const packText=(crop,year,name)=>`${crop}|${year}|${name}`;
+export const packs=kv=>Object.entries(kv).filter(([k,x])=>k.startsWith('pack-')&&typeof x?.v==='string'&&x.v).map(([k,x])=>{
+  const [crop,year,...name]=x.v.split('|');
+  return {id:k.slice(5),crop:Object.hasOwn(C,crop)?crop:'',year:/^20\d\d$/.test(year)?Number(year):0,name:name.join('|')};
+}).filter(p=>p.name);
+export const toBuy=kv=>SEEDS.filter(s=>s[6]&&kv['seed-'+s[1]]?.v!==true);
 
 /* id, first month, last month, text, tip, date label, crop */
 export const JOBS=[

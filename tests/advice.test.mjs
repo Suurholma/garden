@@ -1,5 +1,5 @@
 /* Run: node --test tests/*.mjs */
-import { planted, C, JOBS, ROUNDS, B, BUILD, KIN, SEEDS, seedUrl, bedText } from '../data.js';
+import { planted, C, JOBS, ROUNDS, B, BUILD, KIN, SEEDS, seedUrl, packs, packText, toBuy, bedText } from '../data.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { sunMm, et0, balance, water, warnings, frostLevel, toDays, local, addDays, gap, ZONES } from '../advice.js';
 const plan = { any: true, tender: [], indoors: [], blight: false, covers: false };
@@ -133,4 +133,11 @@ test('bed names people type are escaped wherever they are put into the page', as
   const a = (await import('node:fs')).readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   for (const m of a.matchAll(/.{0,75}\.map\(place\)/g)) assert.match(m[0], /esc\(list\(/, m[0]);
   assert.ok(!/bedText\([^)]*, bed\)/.test(a.split('\n').filter(l => /innerHTML|=> `/.test(l)).join('\n')));
+});
+test('seed box: ticks lower what is left to buy, own packets are read back, odd data is harmless', () => {
+  const base = SEEDS.filter(s => s[6]), v = x => ({ v: x });
+  assert.equal(toBuy({}).length, base.length); assert.equal(toBuy({ ['seed-' + base[0][1]]: v(true), ['seed-' + base[1][1]]: v(false) }).length, base.length - 1);
+  assert.deepEqual(packs({ 'pack-a': v(packText('carrot', '2028', 'Nantes | tidig')), 'pack-b': v(''), 'pack-c': v(packText('', '', 'Dill')), 'todo-x': v('carrot|2028|nej') }),
+    [{ id: 'a', crop: 'carrot', year: 2028, name: 'Nantes | tidig' }, { id: 'c', crop: '', year: 0, name: 'Dill' }]);
+  assert.deepEqual(packs({ 'pack-d': v(true), 'pack-e': null, 'pack-f': v('__proto__|<b>|X') }), [{ id: 'f', crop: '', year: 0, name: 'X' }]);
 });

@@ -2,7 +2,7 @@
 import { firebaseConfig } from './config.js';
 import { openLocal, openShared, openWaiting, readLocal, LOCAL } from './store.js';
 import { URLS, ZONES, toDays, water, warnings, local, addDays, gap } from './advice.js';
-import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
+import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, packs, packText, toBuy, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
 
 const $ = i => document.getElementById(i), YEAR = 2027;
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -218,12 +218,15 @@ function drawYear() {
 /* ---------- Crops ---------- */
 const seedLink = s => `<a href="${seedUrl(s[1])}">${s[2]}</a>`;
 const seedLi = s => `<li>${seedLink(s)} <span class="sub">(${low(s[4])}, ${s[3]} dagar)</span><br>${names(s[5])}</li>`;
+const packName = p => esc(p.name) + (p.year ? ` (bäst före ${p.year})` : '');
 function drawSeeds() {
-  const rows = x => Object.keys(C).filter(k => x.some(s => s[0] === k)).map(k => `<li>${C[k].n}: ${list(x.filter(s => s[0] === k).map(seedLink))}</li>`).join('');
-  const base = SEEDS.filter(s => s[6]), more = SEEDS.filter(s => !s[6]);
-  $('seeds').innerHTML = `<p>Allt finns hos Runåbergs fröer. ${SEED_PRICE} kr per påse, och alla fanns i lager ${SEED_DATE}. Varför just de här sorterna står vid varje gröda längre ner.</p>
-   <span class="lab">Grundlista: ${base.length} påsar, ${base.length * SEED_PRICE} kr</span><ul>${rows(base)}</ul>
-   <span class="lab">Tillägg: tidigare, senare eller roligare</span><ul>${rows(more)}</ul>
+  const mine = packs(data.kv).sort((a, b) => a.name.localeCompare(b.name, 'sv')), left = toBuy(data.kv), base = SEEDS.filter(s => s[6]), more = SEEDS.filter(s => !s[6]), old = $('pc').value, year = new Date().getFullYear();
+  $('pc').innerHTML = Object.keys(C).map(k => `<option value="${k}">${C[k].n}</option>`).join('') + '<option value="">Annat</option>'; if (old) $('pc').value = old;
+  $('packs').innerHTML = [...Object.keys(C), ''].map(k => { const P = mine.filter(p => p.crop === k); return P.length ? `<span class="lab">${k ? C[k].n : 'Annat'}</span><ul class="ck">${P.map(p => `<li class="own"><span class="pack"><b>${esc(p.name)}</b>${p.year ? `<span class="tip">Bäst före ${p.year}${p.year < year ? '. Gammalt: provgro några frön först.' : ''}</span>` : ''}</span><button class="plain" data-del="${esc(p.id)}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></li>`).join('')}</ul>` : ''; }).join('') || '<p class="sub">Inga påsar inlagda än.</p>';
+  const row = s => { const own = mine.filter(p => p.crop === s[0]); return `<li class="own"><label><input type="checkbox" id="seed-${s[1]}" ${get('seed-' + s[1], false) === true ? 'checked' : ''}><span><b>${s[2]}</b><span class="tip">${C[s[0]].n}, ${low(s[4])}${own.length ? '. Ni har redan: ' + own.map(packName).join(', ') : ''}</span></span></label><a href="${seedUrl(s[1])}" aria-label="${s[2]} i butiken">Butik</a></li>`; };
+  $('seeds').innerHTML = `<p>Bocka av påsar ni har. Allt finns hos Runåbergs fröer, ${SEED_PRICE} kr per påse, och fanns i lager ${SEED_DATE}. Varför just de här sorterna står vid varje gröda längre ner.</p>
+   <span class="lab">Grundlista: ${left.length ? `${left.length} av ${base.length} kvar att köpa, ${left.length * SEED_PRICE} kr` : 'allt finns hemma'}</span><ul class="ck">${base.map(row).join('')}</ul>
+   <span class="lab">Tillägg: tidigare, senare eller roligare</span><ul class="ck">${more.map(row).join('')}</ul>
    <p class="sub">Lök: köp sättlök i en trädgårdsbutik på våren.</p>`;
 }
 function drawCrops() {
@@ -311,6 +314,14 @@ function addTodo() {
   $('newtodo').value = ''; $('newtodo').blur(); put('todo-' + Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), t); toast('Tillagt i listan.');
 }
 $('todoaddb').addEventListener('click', addTodo); $('newtodo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTodo(); } });
+const addPack = () => {
+  const name = $('pn').value.trim().slice(0, 60), year = $('py').value.trim(); if (!name) return $('pn').focus();
+  if (year && !/^20\d\d$/.test(year)) return toast('Skriv året med fyra siffror, till exempel 2028.');
+  for (const x of ['pn', 'py']) { $(x).value = ''; $(x).blur(); }
+  put('pack-' + Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), packText($('pc').value, year, name)); toast(`${name} är inlagd.`);
+};
+$('padd').addEventListener('click', addPack); for (const x of ['pn', 'py']) $(x).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPack(); } });
+on('packs', (b, s) => { if (!s.del) return; const k = 'pack-' + s.del, was = get(k, ''); put(k, ''); toast('Borttagen.', [['Ångra', () => put(k, was)]]); });
 on('todolist', (b, s) => { if (!s.del) return; const k = 'todo-' + s.del, was = get(k, ''); put(k, ''); toast('Borttaget.', [['Ångra', () => put(k, was)]]); });
 on('visit', () => { const day = local(Date.now()).date, mine = entries('visit').find(e => e.what === day && e.by === ui.name); if (mine) store.remove(mine.id); else if (!ui.name) openJoin(); else store.add(entry('visit', day)); });
 on('map', (b, s) => { ui.bed = s.b; draw(); }); on('around', (b, s) => { if (s.reset) return reset(beds.concat('greenhouse').filter(x => !others(x).length && !crops(x).some(k => C[k].per))); ui.bed = s.b; draw(); });
@@ -331,7 +342,7 @@ on('hadd', () => {
   if (!/^\d*\.?\d+$/.test(t) || !(n > 0 && n < 1000)) return toast('Skriv en vikt i kilo, till exempel 0,4.');
   $('hk').value = ''; $('hk').blur(); const id = store.add(entry('kg', k, { n })); toast(`${cropName(k)}: ${dec(n)} kg tillagt.`, [['Ångra', () => store.remove(id)]]);
 });
-document.addEventListener('change', e => { const t = e.target; if (t.type === 'checkbox' && /^(t|done)-/.test(t.id)) put(t.id, t.checked); else if (t.id === 'last') { t.blur(); put('last-' + ui.bed, t.value); } });
+document.addEventListener('change', e => { const t = e.target; if (t.type === 'checkbox' && /^(t|done|seed)-/.test(t.id)) put(t.id, t.checked); else if (t.id === 'last') { t.blur(); put('last-' + ui.bed, t.value); } });
 /* text fields: save shortly after the last key, and at once when leaving the field or the app */
 const late = new Map();
 const flush = k => { const x = late.get(k); if (x) { clearTimeout(x.t); late.delete(k); put(k, x.v); } };
