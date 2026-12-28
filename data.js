@@ -5,7 +5,7 @@ export const d=(m,day)=>(m-1)+(day-1)/30.5;            /* position in months fro
 
 /* c colour, k text colour, sp/row spacing cm, bars: i indoors, b in bed, p plant out, h harvest */
 export const C={
- chili:{n:'Chili',c:'#c63d22',sp:45,row:45,i:[d(1,25),d(2,20)],p:[d(5,29),d(6,12)],h:[d(7,20),d(10,1)],care:['Gror vid ungefär 21 °C. Sedan 16 till 18 °C och starkt ljus.','Egen liten kruka vid 2 till 3 cm höjd, sedan 13 cm kruka när rötterna syns undertill.','Nätterna måste vara minst 10 till 12 °C innan den flyttar ut. Avhärda i två till tre veckor.','Håll jorden jämnt fuktig. Knopparna kan falla om den torkar ut.','I kruka: ge flytande gödsel med mycket kalium varje vecka när den blommar.','Över 30 °C sätter den mindre frukt, så vädra och skugga växthuset.']},
+ chili:{n:'Chili',c:'#c63d22',sp:35,row:35,i:[d(1,25),d(2,20)],p:[d(5,29),d(6,12)],h:[d(7,20),d(10,1)],care:['Gror vid ungefär 21 °C. Sedan 16 till 18 °C och starkt ljus.','Egen liten kruka vid 2 till 3 cm höjd, sedan 11 cm kruka när rötterna syns undertill.','35 cm mellan plantorna. Butiken anger 30 till 50. Tätare ger mer per kvadratmeter men mindre per planta, så klipp bort blad som trängs och håll luftigt.','Nätterna måste vara minst 10 till 12 °C innan den flyttar ut. Avhärda i två till tre veckor.','Håll jorden jämnt fuktig. Knopparna kan falla om den torkar ut.','I kruka: ge flytande gödsel med mycket kalium varje vecka när den blommar.','Över 30 °C sätter den mindre frukt, så vädra och skugga växthuset.']},
  tomato:{n:'Tomat',c:'#e2752f',k:'#1a0d04',sp:50,row:50,i:[d(3,1),d(4,7)],p:[d(5,20),d(6,15)],h:[d(7,20),d(10,1)],care:['Gror vid ungefär 18 °C. Skola om vid två riktiga blad, djupare om plantan är ranglig.','Plantera när nätterna håller sig över 10 °C. Först i växthuset, ute i juni.','Höga sorter: bind upp och ta bort tjuvskott varje gång du vattnar. Busktomater: låt tjuvskotten vara.','Höga sorter: toppa efter fyra klasar ute och sju i växthuset.','Ojämn vattning spräcker frukten. Vattna jorden, inte bladen.','Inte i samma bädd två år i rad, och inte nära potatis på grund av bladmögel.']},
  wsquash:{n:'Vintersquash',c:'#d98a1f',k:'#1e1000',sp:90,row:90,i:[d(5,1),d(5,10)],p:[d(6,1),d(6,15)],h:[d(9,1),d(10,5)],care:['Uchiki Kuri behöver ungefär 92 dagar. Pumpan Jack O’Lantern behöver ungefär 115, så plantera ut den så tidigt det går i juni.','Gror vid ungefär 20 °C.','80 till 100 cm mellan plantorna. Rankorna får gärna hänga över kanten.','Vattna ofta vid roten när den sätter frukt.','Skörda före första frosten.','Kan hålla upp till ett halvår om den förvaras rätt.']},
  squash:{n:'Sommarsquash',c:'#f2c230',k:'#241a00',sp:90,row:90,i:[d(5,1),d(5,10)],p:[d(6,1),d(6,15)],h:[d(7,15),d(9,25)],care:['Gror vid 18 till 21 °C.','Varje planta behöver ungefär en kvadratmeter.','Vattna ofta vid roten när den sätter frukt.','Skörda vid 10 till 12 cm längd, flera gånger i veckan.','Kallt väder på försommaren kan stoppa fruktsättningen. Det brukar gå över.']},
@@ -29,7 +29,7 @@ export const C={
  pak:{n:'Pak choi',c:'#a5cf7a',k:'#14200a',sp:15,row:15,i:[[d(3,10),d(4,20)],[d(7,1),d(7,15)]],b:[d(4,1),d(4,20)],p:[[d(4,15),d(5,20)],[d(7,25),d(8,10)]],h:[[d(5,15),d(6,25)],[d(9,1),d(10,15)]],care:['Så 1 cm djupt. Den trivs i den svala våren under lock.','15 cm mellan plantorna på våren, 25 cm på hösten när de blir större.','Så igen i början av juli för hösten, efter lök eller potatis.','Vattna jämnt, annars går den i blom.']},
  onion:{n:'Lök',c:'#b98a4a',k:'#1a0f00',sp:15,row:10,i:[d(3,15),d(4,5)],p:[d(4,20),d(5,10)],h:[d(8,1),d(8,31)],care:['Köp sättlök. Tryck ner varje lök till två tredjedelar.','Starta i små krukor i slutet av mars och plantera ut när blasten är 10 cm.','15 cm avstånd, i förskjutna rader med 10 cm mellan. De behöver inte avhärdas.','Ta upp dem medan blasten fortfarande är grön, torka en dag ute och häng sedan upp dem.']},
  potato:{n:'Potatis',c:'#8d6b3f',sp:35,row:30,b:[d(4,15),d(5,15)],h:[d(7,1),d(9,15)],care:['Låt sättpotatisen gro ljust och svalt först.','Sätt 20 cm djupt med 35 till 40 cm avstånd och 30 cm mellan förskjutna rader.','Under lock kan du börja i mitten av april, ute i maj. Frost dödar blasten, så täck kalla nätter.','Håll den borta från tomaterna. De delar bladmögel.','Går också bra i krukor på 30 till 35 liter, två i varje.']},
- wsalad:{n:'Vintersallad',c:'#7fae9b',k:'#0c1a14',sp:15,row:15,i:[d(8,15),d(8,31)],p:[d(9,20),d(10,10)],h:[d(10,20),d(12,31)],care:['Vintersallat, mizuna, vinterportlak och bladgrönt som tål kyla. Så 1 cm djupt i små krukor.','Plantera i växthuset när tomaterna är borta.','Den växer knappt från mitten av oktober till slutet av februari, så den måste vara stor nog innan dess.','Plocka några yttre blad från varje planta. Lägg fiberduk över när det är riktigt kallt på natten.','Den växer igen på våren, tills den blommar i mars eller april.']},
+ wsalad:{n:'Vintersallad',c:'#7fae9b',k:'#0c1a14',sp:15,row:15,i:[d(8,15),d(8,31)],p:[d(9,20),d(10,10)],h:[d(10,20),d(12,31)],care:['Vintersallat, mizuna, vinterportlak och bladgrönt som tål kyla. Så 1 cm djupt i små krukor.','Plantera under locket när chilin är borta.','Den växer knappt från mitten av oktober till slutet av februari, så den måste vara stor nog innan dess.','Plocka några yttre blad från varje planta. Lägg fiberduk över när det är riktigt kallt på natten.','Den växer igen på våren, tills den blommar i mars eller april.']},
  garlic:{n:'Vitlök',c:'#cfc6e6',k:'#1b1530',sp:12,row:30,p:[d(10,10),d(11,10)],care:['Sätt lösa klyftor i oktober för skörd i juli eller augusti 2028.','Ungefär 5 cm djupt med 10 till 15 cm avstånd.','Den ruttnar i stående vatten, så välj en bädd som dränerar bra.','Ingen färsk gödsel.']},
 /* per: stays in place year after year. w: thirsty enough to count in the watering advice. */
  straw:{n:'Jordgubbar',c:'#d42a45',per:1,w:1,sp:35,row:60,h:[d(6,15),d(7,31)],care:['Ger mest år två och tre. Många byter ut plantorna efter ungefär fem år.','Täck blommorna med fiberduk om det blir frost. Plantorna ska vara torra när duken läggs på.','Vattna vid torka, särskilt när bären växer.','Lägg halm under bären och nät över innan de rodnar.','Klipp bort de gamla bladen efter skörden, men spara mitten av plantan.','Klipp bort revorna, eller låt några rota sig till nya plantor.']},
@@ -47,17 +47,26 @@ export const C={
 
 /* west, south, east, north in metres, tunnel, default crops */
 export const B={
- greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],def:['chili','tomato','aub','basil','wsalad'],note:'Plats för ungefär 5 chili på ena sidan och 4 stora krukor på andra, med en gång emellan. Chili: 2 Bulgarian Carrot och en var av Hot Lemon, Aji Blanco Cristal och Anaheim. Blir det plantor över kan de bo hemma i ett soligt fönster. Stora krukor: 2 Palava, 1 Tigerella och 1 aubergine. Basilika i krukor framför tomaterna. Vintersalladen tar över när de är borta. Det finns inga bäddar, så allt växer i krukor. Inget regn kommer in, så vattna krukorna varje varm dag.'},
- B01:{name:'Norr 1',s:'N1',r:[10.4,3.75,11.5,5.6],t:1,seq:1,def:['onion','spen'],note:'Lök först. När den är uppe i augusti sås spenaten Matador, och tunneln förlänger hösten.'},B02:{name:'Norr 2',s:'N2',r:[11.9,4,12.95,6.1],def:['beans'],note:'Den låga brytbönan Ferrari. Vill ni ha klätterbönor också passar de längst i norr, där de inte skuggar någon bädd.'},B03:{name:'Norr 3',s:'N3',r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spen','cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni: Sonja och Lemon.'},B04:{name:'Norr 4',s:'N4',r:[14.85,4,15.9,6],def:['squash','flowers'],note:'En Terminator och en Gold Rush, som ger från juli. Solrosor längs norra kanten, där de inte skuggar någon bädd. Plocksallat i kanten tills squashen tar plats.'},
- B05:{name:'Söder 3',s:'S3',r:[10.4,1.45,11.5,3.55],t:1,def:['lettuce','spen'],edge:['lettuce','spen'],note:'Salladsbädden, för blad varje dag. Dela den i tre delar och så en del åt gången, tätt. Spenat i april och augusti, sallat med lite rucola och senapssallad däremellan. Klipp vid ungefär 10 cm och lämna några centimeter, så växer det ut igen. När en del är trött gräver ni ner den och sår om. Locket håller värmen vår och höst.'},B06:{name:'Söder 4',s:'S4',r:[11.9,1.5,12.95,3.65],def:['carrot','onion'],edge:['onion'],note:'Nantes, sådd i två omgångar, med några rader lök emellan. Löken ersätter inte nätet mot morotsfluga.'},B07:{name:'Söder 5',s:'S5',r:[13.4,1.5,14.5,3.6],def:['kale','radish'],edge:['radish'],note:'Scarlet, Nero di Toscana och en Kalibos. Rädisor emellan medan kålen är liten.'},B08:{name:'Söder 6',s:'S6',r:[14.85,1.5,15.9,3.6],def:['wsquash','flowers'],note:'Två pumpor Jack O’Lantern. De går att lagra i upp till fyra månader. En sval sommar kan de bli sena. Blåklint i kanten.'},
- B09:{name:'Söder 2',s:'S2',r:[9,1.4,10.15,4.25],t:1,def:['beetroot','spinach'],note:'Ungefär halva bädden var. Betorna går att lagra och bladen plockas i månader.'},B10:{name:'Söder 1',s:'S1',r:[7.4,1.4,8.65,4.9],def:['broad','peas','flowers','fennel','radic'],edge:['fennel','radic'],note:'Blom- och ärtbädden: bondbönor och ärtor på var sin halva. När ärtorna är slut i juli tar fänkål och rosensallat över deras halva, ungefär 8 plantor av varje. Rosenskära, zinnia, aster och blåklint i kanten. Ingen luktärt här.'},B11:{name:'Långbädden',s:'Lång',r:[12.1,8.35,16.6,9.2],def:['straw','bushes'],note:'Jordgubbar och vinbär, svarta och röda, gamla och unga. Låt nya jordgubbsrevor rota sig en bit från buskarna, som breder ut sig med åren.'},
+ greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],extra:1,def:['tomato','aub','basil','wsalad'],was:['chili,tomato,aub,basil,wsalad','chili,tomato,basil,wsalad'],note:'Allt växer i krukor här, 4 stora på ungefär 40 liter: flytta in Palava och Tigerella och lägg till 1 eller 2 auberginer. Basilika framför. Vintersallad när de är borta. Inget regn kommer in, så vattna krukorna varje varm dag.'},
+ B01:{name:'Norr 1',s:'N1',r:[10.4,3.75,11.5,5.6],t:1,seq:1,def:['onion','spen'],was:['onion,pak'],note:'Lök först. När den är uppe i augusti sås spenaten Matador, och tunneln förlänger hösten.'},B02:{name:'Norr 2',s:'N2',r:[11.9,4,12.95,6.1],def:['beans'],note:'Den låga brytbönan Ferrari. Vill ni ha klätterbönor också passar de längst i norr, där de inte skuggar någon bädd.'},B03:{name:'Norr 3',s:'N3',r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spen','cucumber'],was:['lettuce,radish,spinach,pak,cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni: Sonja och Lemon.'},B04:{name:'Norr 4',s:'N4',r:[14.85,4,15.9,6],def:['squash','flowers'],note:'En Terminator och en Gold Rush, som ger från juli. Solrosor längs norra kanten, där de inte skuggar någon bädd. Plocksallat i kanten tills squashen tar plats.'},
+ B05:{name:'Söder 3',s:'S3',r:[10.4,1.45,11.5,3.55],t:1,def:['lettuce','spen','spinach'],edge:['lettuce','spen','spinach'],was:['lettuce,spen','tomato,basil'],note:'Salladsbädden, för blad varje dag. Dela den i tre delar och så en del åt gången, tätt. Spenat i april och augusti, sallat med lite rucola och senapssallad däremellan. Klipp vid ungefär 10 cm och lämna några centimeter, så växer det ut igen. När en del är trött gräver ni ner den och sår om. Fyra eller fem mangoldspenat längs norra kanten ger blad ända till hösten. Locket håller värmen vår och höst.'},B06:{name:'Söder 4',s:'S4',r:[11.9,1.5,12.95,3.65],def:['carrot','beetroot','onion'],edge:['onion'],was:['carrot,onion'],note:'Halva bädden morötter, Nantes i två omgångar, och halva rödbetor. Några rader lök emellan. Löken ersätter inte nätet mot morotsfluga.'},B07:{name:'Söder 5',s:'S5',r:[13.4,1.5,14.5,3.6],def:['kale','radish'],edge:['radish'],note:'Scarlet, Nero di Toscana och en Kalibos. Rädisor emellan medan kålen är liten.'},B08:{name:'Söder 6',s:'S6',r:[14.85,1.5,15.9,3.6],def:['wsquash','flowers'],note:'Två pumpor Jack O’Lantern. De går att lagra i upp till fyra månader. En sval sommar kan de bli sena. Blåklint i kanten.'},
+ B09:{name:'Söder 2',s:'S2',r:[9,1.4,10.15,4.25],t:1,def:['chili','basil','wsalad'],edge:['wsalad'],was:['beetroot,spinach'],note:'Chilibädden: 20 plantor i tre rader, 7, 6 och 7, med ungefär 35 cm emellan. 7 Bulgarian Carrot, 7 Aji Blanco Cristal, 3 Hot Lemon och 3 Anaheim. Ställ de höga, Hot Lemon och Anaheim, i mittraden där locket är högst. Locket är stängt kalla nätter och öppet varma dagar. Basilika i kanten, och vintersallad när chilin är borta.'},B10:{name:'Söder 1',s:'S1',r:[7.4,1.4,8.65,4.9],def:['broad','peas','flowers','fennel','radic'],was:['broad,peas,flowers'],edge:['fennel','radic'],note:'Blom- och ärtbädden: bondbönor och ärtor på var sin halva. När ärtorna är slut i juli tar fänkål och rosensallat över deras halva, ungefär 8 plantor av varje. Rosenskära, zinnia, aster och blåklint i kanten. Ingen luktärt här.'},B11:{name:'Långbädden',s:'Lång',r:[12.1,8.35,16.6,9.2],def:['straw','bushes'],note:'Jordgubbar och vinbär, svarta och röda, gamla och unga. Låt nya jordgubbsrevor rota sig en bit från buskarna, som breder ut sig med åren.'},
  runt:{n:'Utanför bäddarna',out:1,def:['apple','cherry'],note:'Träd, buskar och annat som växer runt om.'},
- krukor:{n:'Krukor',out:1,def:['tomato','kale','parsley','chives','wildst'],note:'Ställ krukorna soligt, gärna mot en vägg. En Duo och en Yellow Pearshaped i var sin stor kruka, ungefär 40 liter, med käpp och helst under takfot så att bladen hålls torra. En Lerchenzungen och en Kader i krukor på 15 till 20 liter. Persilja, gräslök och smultron klarar sig i mindre krukor. Välj bort det ni inte har krukor till. Alla ska ha hål i botten, och i värme behöver de vatten nästan varje dag.'},
+ krukor:{n:'Krukor',out:1,def:['tomato','kale','parsley','chives','wildst'],note:'De numrerade platserna på kartan är förslag där det ser ledigt ut. Titta på plats först, och välj bort det ni inte har krukor till. Alla krukor ska ha hål i botten, och i värme behöver de vatten nästan varje dag. Det som står vid staketet kan nås utifrån.'},
  stuga:{n:'Stugan',out:1,cabin:1}};             /* not a bed: no size and not on the map */
 /** Swaps the bed ids in a text (B03) for the names people see. The ids stay in the saved data. */
 export const bedText=(t,name)=>t.replace(/\bB(0[1-9]|1[01])\b/g,b=>name(b));
 /* crops of the same kind share pests and diseases, so they should not follow each other in a bed */
 export const KIN={kale:'kale',pak:'kale',radish:'kale',squash:'squash',wsquash:'squash',cucumber:'squash',beans:'beans',broad:'beans',peas:'beans',onion:'onion',garlic:'onion'};
+/* The beds' crops are saved when somebody presses reset. A saved list from before this time that equals an earlier suggestion (was) follows the plan. */
+export const PLAN_AT=Date.UTC(2026,11,29,12);
+export const followsPlan=(b,e)=>e.at<PLAN_AT&&!!B[b].was?.some(w=>w.split(',').sort().join()===e.v.split(',').sort().join());
+/* possible places for pots on the map: position, name, how many pots, crops, text */
+export const POTS=[
+ {r:[9,8.4,11.9,9.1],n:'Norra staketet',q:4,k:['tomato'],t:'4 stora krukor, ungefär 40 liter, med tomat: Palava, Tigerella, Duo och Yellow Pearshaped. Varmast, för där lyser solen från söder. Sätt käpp.'},
+ {r:[5.45,1.5,6.15,2.8],n:'Västra staketet',q:2,k:['kale'],t:'2 krukor på 15 till 20 liter med grönkål: Lerchenzungen och Kader. Håll fritt vid bron.'},
+ {r:[16.75,1.6,17.3,5.9],n:'Östra staketet',q:5,k:['parsley','chives','wildst'],t:'5 mindre krukor med persilja, gräslök och smultron. Det blir ungefär 80 cm gång kvar mot bäddarna.'},
+ {r:[10.4,6.5,14.5,7.2],n:'Norr om bäddarna',q:5,k:[],t:'Ledig plats för fler krukor, till exempel chiliplantor som blir över.'}];
 export const FRAME={x:5.3,y:.4,w:12.1,h:8.8};
 
 /* Seeds to buy: crop, product number in the shop, name, days in the bed (the shop's figure), when, why, 1 = in the basic list.
@@ -122,14 +131,14 @@ export const JOBS=[
  ['lamp1',0,0,'Bygg ställningen till lampan','Ritning och kaplista finns under Bygg. Mät panelen innan du sågar.','Före 25 jan','chili'],
  ['lamp2',0,1,'Tänd lampan när de första skotten syns','Samma dag. Ställ timern på 07 till 21. Flytta krukorna från värmemattan och ta bort locket eller plasten.','Efter sådden','chili'],
  ['tape',0,1,'Mät B09, B01, B05 och B03 med måttband','Under Bygg. Köp inte virke eller slang innan det är gjort.','Innan du köper'],
- ['chi',0,1,'Så chili inomhus','Två frön av varje sort och tre av Bulgarian Carrot, ett i varje 7 cm kruka och ungefär 1 cm djupt. Behåll fem plantor till växthuset och resten hemma i fönstret. På värmemattan, med 21 till 28 °C i jorden. Kolla med termometer.','25 jan till 20 feb','chili'],
+ ['chi',0,1,'Så chili inomhus','28 frön för 20 plantor: 9 Bulgarian Carrot, 9 Aji Blanco Cristal, 5 Hot Lemon och 5 Anaheim. Ett frö i varje 7 cm kruka, ungefär 1 cm djupt. På värmemattan, med 21 till 28 °C i jorden. Kolla med termometer.','25 jan till 20 feb','chili'],
  ['chi2',1,2,'Ge varje chili en egen kruka','När de är 2 till 3 cm höga.','','chili'],
  ['clean',1,1,'Tvätta växthuset','Mjuk svamp och milt diskmedel, ut- och invändigt. Gammal plast kan spricka: använd handskar och skyddsglasögon, och kliv inte upp på taket.','','gh'],
  ['gh1',0,2,'Mät och fota växthuset','Takskivornas längd och bredd, avståndet mellan reglarna, hur skivorna sitter fast, golvet och väggarna. Känn efter om stommen är stadig.','Innan ni köper något','gh'],
  ['gh2',1,2,'Mät ljuset i växthuset','Efter tvätten, mitt på en jämnmulen dag. Mät ute och inne med en ljusmätarapp och samma telefon. Skriv upp båda värdena i växthusets anteckningar. En tumregel: under hälften av ljuset inne betyder nya takskivor, eller bladgrönt i stället för tomat.','Före takluckorna','gh'],
  ['gh3',2,3,'Fråga föreningen och köp material till takluckorna','Två lätta luckor på högst 7 kg styck, två automatiska fönsteröppnare, gångjärn, svetsat nät, haspar och stormkedja. Mät först.','Mars eller april','gh'],
  ['gh4',3,4,'Bygg takluckor och låga ventiler','En lucka på varje taksida, ungefär 60 x 90 cm, och ett nätat hål långt ner på två väggar. Skruva fast nätet inifrån. Då kan dörren vara låst. Ritning under Bygg.','Innan tomaterna planteras','gh'],
- ['gh5',3,4,'Skaffa krukor och jord till växthuset','4 kärl på ungefär 40 liter till tomat och aubergine och 5 krukor på 15 till 20 liter till chili. Alla ska ha hål i botten. Det blir ungefär 250 liter jord.','Före 20 maj','gh'],
+ ['gh5',3,4,'Skaffa krukor och jord till växthuset','4 kärl på ungefär 40 liter till tomat och aubergine. Alla ska ha hål i botten. Det blir ungefär 160 liter jord.','Före 20 maj','gh'],
  ['gh6',4,5,'Häng upp en min- och maxtermometer','I skugga, i höjd med plantorna. Blir det ofta över 30 °C med öppna luckor behövs mer öppning eller skuggväv. Skriv också upp när tujan skuggar en solig dag.','När plantorna flyttar in','gh'],
  ['gh7',9,9,'Ta in fönsteröppnarna och haspa takluckorna','Annars kan vintersolen öppna en lucka som sitter fast. Öppna för hand milda dagar.','Före frosten','gh'],
  ['let1',1,2,'Så den första sallaten inomhus','Till den täckta bädden.','15 feb till 20 mars','lettuce'],
@@ -142,10 +151,10 @@ export const JOBS=[
  ['cuc1',4,4,'Så gurka inomhus','En halv centimeter djupt, två frön i varje 7 cm kruka. Behåll den starkaste.','8 till 15 maj','cucumber'],
  ['cuc2',5,5,'Plantera ut gurkorna','Avhärda först. En käpp vid varje planta, med topparna ihopbundna.','5 till 20 juni','cucumber'],
  ['cuc3',6,7,'Bind upp gurkorna','Och skörda dem medan de är små och fasta.','','cucumber'],
- ['tom1',2,2,'Så tomaterna inomhus','Ungefär 18 °C. Palava och Tigerella till växthuset, Duo och Yellow Pearshaped till krukorna ute. Så ett par fler än du behöver.','1 till 20 mars','tomato'],
+ ['tom1',2,2,'Så tomaterna inomhus','Ungefär 18 °C. Palava, Tigerella, Duo och Yellow Pearshaped, en planta av varje till krukorna ute. Så ett par fler än du behöver.','1 till 20 mars','tomato'],
  ['pea1',2,2,'Så ärtor inomhus','Eller vänta och så i bädden från slutet av april.','Mars','peas'],
  ['kal1',2,3,'Så grönkål inomhus','','15 mars till 20 apr','kale'],
- ['bld',2,3,'Bygg locken till B09, B05 och B01','När locket på B03 har fungerat några veckor. Ändra först det som störde dig.','Före maj'],
+ ['bld',2,3,'Bygg locken till B09, B05 och B01','Börja med B09, för där ska chilin stå. När locket på B03 har fungerat några veckor. Ändra först det som störde dig.','Före maj'],
  ['water',2,3,'Se efter om vatten blir stående söder om bäddarna','Många grödor klarar blöta rötter dåligt. Står det kvar i flera dagar, välj en annan bädd för den grödan.'],
  ['mail',3,3,'Slå på frostmejlen igen','På GitHub: Actions, Frostvarning. Den stänger av sig själv efter 60 dagar utan ändringar. Kör den en gång för hand och se att ett testmejl kommer.','Före första planteringen'],
  ['bus1',1,2,'Beskär bärbuskarna','Ta bort döda grenar, och på de gamla buskarna några av de äldsta. Låt de unga buskarna vara.','Innan knopparna sväller','bushes'],
@@ -177,11 +186,11 @@ export const JOBS=[
  ['oni2',3,4,'Plantera ut löken','När blasten är 10 cm.','20 apr till 10 maj','onion'],
  ['pot1',2,3,'Låt sättpotatisen gro','Ljust och svalt i några veckor.','Från mitten av mars','potato'],
  ['pot2',3,4,'Sätt potatisen','20 cm djupt. Mitten av april under lock, maj ute.','','potato'],
- ['spi1',2,3,'Så mangoldspenat','I små krukor. Den ska till B09 när den är stor nog.','20 mars till 15 apr','spinach'],
+ ['spi1',2,3,'Så mangoldspenat','I små krukor. Den ska till norra kanten av B05 när den är stor nog.','20 mars till 15 apr','spinach'],
  ['pak1',2,3,'Så pak choi','I små krukor, eller under locket på B03 från ungefär 1 april.','Mars till mitten av april','pak'],
  ['rad1',3,7,'Så en kort rad rädisor','Varannan vecka, där det finns en lucka.','','radish'],
  ['tom3',3,3,'Skola om tomaterna','Vid två riktiga blad. Sätt rangliga plantor djupare.','','tomato'],
- ['chi3',3,3,'Flytta chilin till 13 cm krukor','När rötterna syns undertill.','','chili'],
+ ['chi3',3,3,'Flytta chilin till 11 cm krukor','När rötterna syns undertill. 25 sådana krukor får plats under lampan, men inte 20 på 13 cm. Tomaterna får då stå i det ljusaste fönstret.','','chili'],
  ['sal1',3,3,'Så första delen av salladsbädden','Spenat i en tredjedel av B05. En påse räcker till ungefär en del. Räfsa slätt, så i täta rader eller bredså, täck tunt och vattna försiktigt. I täta rader är det lättare att se vad som är ogräs.','April','spen'],
  ['let2',3,6,'Så nästa del av salladsbädden','En tredjedel av B05 ungefär var tredje vecka, med Cardinale och lite rucola eller senapssallad. Så om en del när den är trött, efter två eller tre skördar. Sallat gror dåligt över 18 °C, så så på kvällen och håll jorden sval och fuktig i värme.','','lettuce'],
  ['spe2',7,8,'Så spenat för hösten','I B01 efter löken, och i en del av B05.','1 augusti till 5 september','spen'],
@@ -193,9 +202,9 @@ export const JOBS=[
  ['bea1',4,4,'Så bönor inomhus, eller vänta till juni','','Senast 15 maj','beans'],
  ['car',4,6,'Så morötter i bädden','Täck med finmaskigt nät direkt.','15 maj till 5 juli','carrot'],
  ['hard',4,4,'Avhärda chili och tomater','Ute på dagen, inne på natten. Två till tre veckor för chili.','Från ungefär 10 maj'],
- ['tom4',4,5,'Plantera växthustomaterna','Först när nätterna håller sig över 10 °C. Ha fiberduk redo.','20 maj till 5 juni','tomato'],
+ ['tom4',4,5,'Flytta in tomaterna i växthuset','Först när nätterna håller sig över 10 °C. Ha fiberduk redo.','20 maj till 5 juni','gh'],
  ['kal2',4,5,'Plantera ut grönkål under nät','Vid 10 till 15 cm höjd.','15 maj till 20 juni','kale'],
- ['chi4',4,5,'Plantera chili i växthuset','Nätter på 10 till 12 °C.','29 maj till 12 juni','chili'],
+ ['chi4',4,5,'Plantera chilin under locket på B09','20 plantor i tre rader, ungefär 35 cm emellan. Nätter på 10 till 12 °C. Är locket inte klart, vänta till mitten av juni och ha fiberduk redo.','29 maj till 12 juni','chili'],
  ['squ2',5,5,'Plantera ut sommarsquash','Avhärda först. Två plantor i en liten bädd.','1 till 15 juni','squash'],
  ['wsq1',4,4,'Så vintersquash inomhus','Ett frö per kruka. Börja i början av maj, så hinner den mogna.','1 till 10 maj','wsquash'],
  ['wsq2',5,5,'Plantera ut vintersquash','Avhärda först. Två plantor i en liten bädd.','1 till 15 juni','wsquash'],
@@ -207,9 +216,9 @@ export const JOBS=[
  ['flo4',5,5,'Plantera ut aster, zinnia och rosenskära','I kanten på B10. Avhärda i 7 till 10 dagar först.','1 till 15 juni','flowers'],
  ['flo5',4,6,'Så nattviol, stockros och studentnejlika vid stugan','Räkna med blommor först 2028. Så dem där de kan stå kvar.','Maj till juli','flowers'],
  ['bas1',3,4,'Så basilika inomhus','Varmt och ljust.','1 april till 10 maj','basil'],
- ['bas2',5,5,'Plantera basilika hos tomaterna','När nätterna håller sig över 10 °C.','1 till 15 juni','basil'],
+ ['bas2',5,5,'Plantera basilika hos chilin','I kanten av B09. När nätterna håller sig över 10 °C.','1 till 15 juni','basil'],
  ['cane',5,5,'Sätt upp käppar och snören','Till höga tomater, klätterbönor och stora chiliplantor.'],
- ['shake',6,7,'Skaka tomatblommorna i växthuset','Öppna luckor släpper in insekter. En knackning på öppna blommor hjälper också.','','tomato'],
+ ['shake',6,7,'Skaka tomatblommorna i växthuset','Öppna luckor släpper in insekter. En knackning på öppna blommor hjälper också.','','gh'],
  ['scale',6,6,'Ta med en våg till kolonin','En köksvåg eller hängvåg räcker. Skriv in vikten längst ner under Grödor.','Början av juli'],
  ['bush',6,6,'Sätt nät över krusbär och vinbär innan de mognar','Fåglarna hittar dem först.','','bushes'],
  ['stop',7,7,'Toppa de höga tomaterna','Fyra klasar ute, sju i växthuset.','Början av augusti','tomato'],
@@ -218,8 +227,8 @@ export const JOBS=[
  ['cat',7,7,'Leta efter larver på grönkålen','Under bladen. Plocka bort dem för hand.','','kale'],
  ['tleaf',7,8,'Ta bort de nedersta tomatbladen','Under nästa klase som mognar, för luft och ljus.','','tomato'],
  ['chi6',7,7,'Vattna chilin mindre','Det hjälper frukten att mogna innan nätterna blir kalla.','Från ungefär 20 augusti','chili'],
- ['ws1',7,7,'Så vintersallad till växthuset','Boken sår i mitten av september. Här behöver den ett försprång innan ljuset försvinner.','15 till 31 augusti','wsalad'],
- ['ws2',8,9,'Plantera vintersallad i växthuset','Så fort tomater och chili är borta, med 15 cm avstånd.','20 sep till 10 okt','wsalad'],
+ ['ws1',7,7,'Så vintersallad inomhus','Boken sår i mitten av september. Här behöver den ett försprång innan ljuset försvinner.','15 till 31 augusti','wsalad'],
+ ['ws2',8,9,'Plantera vintersallad under locket på B09','Så fort chilin är borta, med 15 cm avstånd.','20 sep till 10 okt','wsalad'],
  ['cuc4',8,8,'Dra upp gurkorna när de slutar ge','','','cucumber'],
  ['let3',7,7,'Sista sallatssådden','Täck den från slutet av september.','Början av augusti','lettuce'],
  ['night',7,8,'Stäng locken på natten igen','Nätterna brukar gå under 10 °C mellan 26 augusti och 11 september.','Slutet av augusti'],
@@ -232,14 +241,14 @@ export const JOBS=[
  ['ros2',6,7,'Plantera rosensallaten efter ärtorna','På ärthalvan i B10, bredvid fänkålen.','15 juli till 5 augusti','radic'],
  ['smu1',2,3,'Så smultron inomhus','Tryck bara fast fröna på jorden. Täck inte med jord.','Mars till 20 april','wildst'],
  ['pot3',3,5,'Så persilja och gräslök i krukor','Persiljan gror långsamt, på ungefär tre veckor.','April till juni','parsley'],
- ['pot4',5,5,'Plantera krukorna ute','Tomaterna Duo och Yellow Pearshaped, två av grönkålen och smultronen. Avhärda i 7 till 10 dagar först.','1 till 15 juni','tomato'],
+ ['pot4',5,5,'Plantera krukorna ute','De fyra tomaterna vid norra staketet, två av grönkålen och smultronen. Platserna finns på kartan under Bäddar. Avhärda i 7 till 10 dagar först.','1 till 15 juni','tomato'],
  ['clo1',3,7,'Så klöver där det är bar jord','Vitklöver i gångarna mellan bäddarna och rödklöver på en ledig, solig fläck för bina. Inte i bäddarna, för den kommer tillbaka år efter år.','April till augusti'],
  ['frost',9,9,'Ta bort de frostkänsliga grödorna','Första frosten kommer omkring 18 till 29 oktober, men före 7 eller 12 oktober ett år av tio. Frostvarningarna slutar när du bockar av detta.'],
  ['film',9,9,'Ta av plasten från locken','Före första snön. Förvara den mörkt och torrt.'],
  ['write',9,9,'Skriv ner vad som fungerade i varje bädd','I bäddens anteckningar. Nästa års växtföljd börjar här.'],
  ['gar1',9,10,'Sätt vitlök för 2028','I en ledig bädd som dränerar bra. Klyftorna ungefär 5 cm djupt.','10 okt till 10 nov','garlic'],
  ['mulch',10,11,'Täck de tomma bäddarna med kompost','Några centimeter. Maskarna drar ner den under vintern.'],
- ['ws3',10,11,'Plocka vintersallad sparsamt','Några blad från varje planta. Vädra växthuset milda dagar.','','wsalad'],
+ ['ws3',10,11,'Plocka vintersallad sparsamt','Några blad från varje planta. Vädra locket milda dagar.','','wsalad'],
  ['snow',11,11,'Håll snön borta från växthuset','Borsta av den utifrån med en mjuk borste innan den blir tung.','När det snöar'],
  ['seed28',11,11,'Planera 2028','Läs bäddarnas anteckningar och skördeloggen innan du beställer fröer.']];
 export const KEY=['Förbered, och så chili i slutet av månaden.','Chilin bör vara sådd senast den 20:e. Resten är förberedelser.','Nu sås tomaterna. De behöver inte sås tidigare.','Gör bäddarna klara. Bara tåliga grödor ute.','Frosten är mest över, men nätterna är fortfarande för kalla för tomat, chili, squash och gurka.','Den stora planteringsmånaden.','Vattna, bind upp och börja skörda.','Mest skörd. Kalla nätter kommer tillbaka i slutet av månaden.','Ta in de känsliga grödorna före frosten.','Röj, täck och skriv ner vad som fungerade.','Mata jorden, och plocka grönkål och vintersallad.','Vila. Se till taket och planera nästa år.'];
@@ -261,7 +270,7 @@ export const TB=['B09','B01','B05','B03'],MF=[['w1','Bredd, södra änden'],['w2
 const OUT={fen2:'',ros2:'',pot4:'tomato',cov4:'',oni2:'',rad1:'',let2:'',bee:'',pea2:'',bro1:'',flo3:'',flo4:'',bas2:'basil',car:'',kal2:'',pot2:'potato',tom4:'tomato',chi4:'chili',aub2:'aub',sal1:'',spe2:'',squ2:'squash',wsq2:'wsquash',bea2:'beans',cov6:'cucumber',cuc2:'cucumber'};
 /** done(id) tells whether a job is ticked. any: something is planted. tender: crops to protect. indoors: those in the greenhouse. */
 export function planted(done){
- if(done('frost'))return{any:false,tender:[],indoors:[]};              // the tender crops are cleared: the season is over
+ if(done('frost'))return{any:false,tender:[],indoors:[],tunnel:[]};              // the tender crops are cleared: the season is over
  const ids=Object.keys(OUT).filter(done);
- return{any:ids.length>0,tender:[...new Set(ids.map(i=>OUT[i]).filter(k=>k&&!(k==='cucumber'&&done('cuc4'))))],indoors:[['tom4','tomato'],['chi4','chili'],['aub2','aub']].filter(x=>done(x[0])).map(x=>x[1])};
+ return{any:ids.length>0,tender:[...new Set(ids.map(i=>OUT[i]).filter(k=>k&&!(k==='cucumber'&&done('cuc4'))))],indoors:[['tom4','tomato'],['aub2','aub']].filter(x=>done(x[0])).map(x=>x[1]),tunnel:done('chi4')?['chili']:[]};
 }

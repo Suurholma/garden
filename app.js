@@ -3,7 +3,7 @@ import { firebaseConfig } from './config.js';
 import { openLocal, openShared, openWaiting, readLocal, LOCAL } from './store.js';
 import { scene } from './scene.js';
 import { URLS, ZONES, toDays, water, warnings, local, addDays, gap } from './advice.js';
-import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, packs, packText, toBuy, HOME, homeId, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
+import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, packs, packText, toBuy, HOME, homeId, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted, POTS, followsPlan } from './data.js';
 
 const $ = i => document.getElementById(i), YEAR = 2027;
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -11,7 +11,7 @@ const read = (k, z) => { try { return JSON.parse(localStorage.getItem(k)) ?? z; 
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or blocked: the page still works */ } };
 
 /* ---------- what this phone remembers for itself ---------- */
-const ui = Object.assign({ tab: 'today', m: null, bed: 'greenhouse', name: '', code: '' }, read('garden-ui', {}), read('garden-login', {}), { m: null });
+const ui = Object.assign({ tab: 'today', m: null, bed: 'B09', name: '', code: '' }, read('garden-ui', {}), read('garden-login', {}), { m: null });
 /* The login has its own place, written only when somebody logs in or out. Otherwise an old open tab would wipe it at its next redraw. */
 const keep = () => write('garden-ui', { tab: ui.tab, bed: ui.bed });
 const keepLogin = () => write('garden-login', { name: ui.name, code: ui.code, sure: ui.sure, left: ui.left, move: ui.move });
@@ -29,7 +29,9 @@ const get = (k, z) => data.kv[k]?.v ?? z;
 const put = (k, v) => store?.set(k, v, ui.name || 'Någon');
 const done = id => get('t-' + id) === true, low = t => t.charAt(0).toLowerCase() + t.slice(1), MAXCROPS = 6;
 const entries = type => Object.entries(data.log).filter(([, e]) => e && e.type === type && Number.isFinite(e.at)).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.at - a.at);
-const crops = b => { const v = get('crop-' + b); return typeof v === 'string' ? v.split(',').filter(x => Object.hasOwn(C, x)) : B[b].def || []; };
+/** The greenhouse is an extra: nothing in it counts until somebody says it is used this year. */
+const ghOn = () => get('gh-on', false) === true;
+const crops = b => { if (B[b].extra && !ghOn()) return []; const v = get('crop-' + b); return typeof v === 'string' && !followsPlan(b, data.kv['crop-' + b]) ? v.split(',').filter(x => Object.hasOwn(C, x)) : B[b].def || []; };
 /** Plants that are not in the crop list, written by hand, separated by commas. */
 const others = b => String(get('other-' + b, '')).split(',').map(x => x.trim().slice(0, 30)).filter(Boolean);
 /** What a bed is called: the name somebody has given it, or the one in the plan. ebed and names are safe to put in the page. */
@@ -60,7 +62,7 @@ const beds = Object.keys(B).filter(b => b !== 'greenhouse' && !B[b].out).sort((a
 function plan() {
   const out = k => [...beds, 'krukor'].some(b => crops(b).includes(k)) && growing(k, pos(), k === 'potato' ? .7 : 0), P = planted(done), name = k => low(C[k].n);
   return {
-    any: P.any, tender: P.tender.map(name), indoors: P.indoors.map(name), salad: done('ws2'), lids: beds.some(b => ['open', 'on'].includes(lid(b))), blight: ['potato', 'tomato'].some(out)
+    any: P.any, tender: P.tender.map(name), indoors: P.indoors.map(name), tunnel: P.tunnel.map(name), salad: done('ws2'), lids: beds.some(b => ['open', 'on'].includes(lid(b))), blight: ['potato', 'tomato'].some(out)
   };
 }
 /** The places that have something growing now, with their size. */
@@ -134,7 +136,7 @@ function drawTodo() {
 /* ---------- Month ---------- */
 const pots = () => get('gh-pots', true) !== false;                     // no beds in there, so pots until someone says otherwise
 const TAG = { cover: 'B03', cabin: 'Stugan', gh: 'Växthus' };
-const tagOn = (k, u) => !k || Object.hasOwn(TAG, k) || u.has(k);
+const tagOn = (k, u) => k === 'gh' ? ghOn() : !k || Object.hasOwn(TAG, k) || u.has(k);
 const jobRow = ([id, , , t, tip, when, crop]) => {
   const x = data.kv['t-' + id], on = x?.v === true;
   return `<li><label><input type="checkbox" id="t-${id}" ${on ? 'checked' : ''}><span>${when ? `<span class="when">${when}</span>` : ''}${crop ? `<span class="tag">${names(TAG[crop] || C[crop].n)}</span>` : ''}<b>${names(t)}</b>${on ? `<span class="by">${byWho(x)}</span>` : ''}${tip ? `<span class="tip">${names(tip)}</span>` : ''}</span></label></li>`;
@@ -146,6 +148,8 @@ function drawMonth() {
   $('keyline').textContent = KEY[ui.m]; $('jobs').innerHTML = L.map(jobRow).join('');
   const late = JOBS.filter(j => j[2] < planMonth() && ui.m === planMonth() && tagOn(j[6], u) && !get('t-' + j[0]));
   $('late').innerHTML = late.length ? `<details class="crop"><summary>Inte avbockat från tidigare månader (${late.length})</summary><ul class="ck">${late.map(jobRow).join('')}</ul></details>` : '';
+  const ex = ghOn() ? [] : JOBS.filter(j => j[6] === 'gh' && ui.m >= j[1] && ui.m <= j[2]);
+  $('extra').innerHTML = ex.length ? `<details class="crop"><summary>(Extra: växthuset, om ni hinner: ${ex.length})</summary><ul class="ck">${ex.map(jobRow).join('')}</ul></details>` : '';
   $('prev').disabled = !ui.m; $('next').disabled = ui.m === 11; $('next').textContent = ui.m < 11 ? 'Nästa: ' + low(MN[ui.m + 1]) : 'Slut på året';
 }
 
@@ -171,12 +175,14 @@ function drawBeds() {
   const F = FRAME, at = ([w, a, e, n]) => `left:${(w - F.x) / F.w * 100}%;bottom:${(a - F.y) / F.h * 100}%;width:${(e - w) / F.w * 100}%;height:${(n - a) / F.h * 100}%`;
   $('title').textContent = 'Bäddar'; $('who').textContent = 'Tryck på en bädd för att ändra';
   $('map').innerHTML = Object.entries(B).filter(([, b]) => !b.out).map(([id, b]) => {
+    if (b.extra && !ghOn()) return `<button data-b="${id}" class="gh off" aria-pressed="${id === ui.bed}" aria-label="Växthus, extra om ni hinner" style="${at(b.r)}">(Växt&shy;hus)</button>`;
     const c = crops(id), o = others(id), a = c.map(k => C[k].c), bg = a.length > 1 ? `linear-gradient(90deg,${a.map((x, i) => `${x} ${i / a.length * 100}% ${(i + 1) / a.length * 100}%`).join(',')})` : a[0] || (o.length ? '#3f6e3a' : '');
     return `<button data-b="${id}" class="${b.in ? 'gh ' : ''}${b.in ? '' : 'l-' + lid(id) + ' '}${a.length > 1 ? 'two' : ''}" aria-pressed="${id === ui.bed}" aria-label="${ebed(id)}: ${esc(list([...c.map(k => C[k].n), ...o])) || 'ledig'}${b.in || lid(id) === 'none' ? '' : '. Tunnel: ' + low(LID[lid(id)])}" style="${at(b.r)};${bg ? '--c:' + bg : ''};--k:${c.length === 1 && C[c[0]].k || '#fff'}">${b.n ? 'Växt&shy;hus' : get('name-' + id, '').trim() ? `<b class="own-n">${ebed(id)}</b>` : `<b>${b.s}</b>`}</button>`;
-  }).join('') + `<span style="${at([8.9, 6.05, 9.7, 7.35])}">Box</span>`;
+  }).join('') + `<span style="${at([8.9, 6.05, 9.7, 7.35])}">Box</span>` + POTS.map((p, i) => { const k = p.k.filter(x => crops('krukor').includes(x)); return p.k.length && !k.length ? '' : `<button data-b="krukor" class="pots${p.r[3] - p.r[1] > p.r[2] - p.r[0] ? ' tall' : ''}" aria-pressed="${ui.bed === 'krukor'}" aria-label="Krukor, plats ${i + 1}: ${p.n}" style="${at(p.r)}">${Array.from({ length: p.q }, (_, x) => `<i style="${k.length ? 'background:' + C[k[x % k.length]].c : ''}">${x ? '' : i + 1}</i>`).join('')}</button>`; }).join('');
   const around = [...crops('runt').map(k => low(C[k].n)), ...others('runt').map(low)];
   const pot = [...crops('krukor').map(k => low(C[k].n)), ...others('krukor').map(low)];
   $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="krukor" aria-pressed="${ui.bed === 'krukor'}">Krukor${pot.length ? ': ' + esc(list(pot)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button> <button class="plain" data-reset="1">Återställ alla bäddar till förslaget</button>`;
+  if (B[ui.bed].extra && !ghOn()) { $('bed').innerHTML = `<h3>(Växthuset)</h3><p>Extra, om ni hinner. Inget i planen behöver det: chilin står under locket på ${ebed('B09')} och tomaterna i krukor.</p><p class="sub">Får ni i ordning det passar: (${low(list(B.greenhouse.def.map(k => low(C[k].n))))}).</p><button class="plain" data-gh="1">Vi använder växthuset i år</button>`; return; }
   if (B[ui.bed].cabin) { $('bed').innerHTML = drawCabin(); return; }
   const id = ui.bed, b = B[id], c = crops(id), own = others(id), fixed = c.length + own.length > 0 && c.every(k => C[k].per), l = get('last-' + id, ''), max = MAXCROPS;
   const bad = c.includes('tomato') && /tomato|potato/.test(l) || (c.includes('chili') || c.includes('potato')) && /potato|tomato|chili/.test(l);
@@ -185,6 +191,8 @@ function drawBeds() {
   const [w, h] = b.r ? [b.r[2] - b.r[0], b.r[3] - b.r[1]].map(x => Math.round(x * 100)) : [], annual = c.filter(k => !C[k].per && !edge(id, k)), chip = per => Object.entries(C).filter(([, x]) => !!x.per === per).map(([k, x]) => `<button data-c="${k}" aria-pressed="${c.includes(k)}">${x.n}</button>`).join(''), early = c.filter(k => k !== 'cucumber').length || 1;
   $('bed').innerHTML = `<h3>${ebed(id)}${b.in ? ', 260 x 240 cm utvändigt' : b.r ? `, ${w} x ${h} cm` : ''}</h3>
    <p class="sub">${same(id) && b.note || b.out && b.note || (c.length || own.length ? '' : 'Ledig. Välj en eller flera grödor.')} ${fixed && !b.out ? 'Fast bädd: det som växer här står kvar från år till år.' : ''}</p>
+   ${id === 'krukor' ? `<ol class="potl">${POTS.map(p => { const k = p.k.filter(x => c.includes(x)); return `<li class="${p.k.length && !k.length ? 'none' : ''}"><b>${p.n}</b> ${p.k.length && !k.length ? 'Bortvald.' : p.t}</li>`; }).join('')}</ol>` : ''}
+   ${b.extra ? '<button class="plain" data-gh="">Vi använder inte växthuset i år</button>' : ''}
    ${b.name ? `<label class="lab" for="bname">Bäddens namn</label><input type="text" id="bname" maxlength="14" autocomplete="off" placeholder="${b.name}" data-k="name-${id}" value="${esc(get('name-' + id, ''))}"><p class="sub">Lämna tomt för ${b.name}. Hette ${id} förut, och gör det fortfarande i bygganvisningen och på kartan i QGIS.</p>` : ''}
    <div id="pick"><span class="lab">Står kvar år efter år</span><div class="chips">${chip(true)}</div>
    <span class="lab">Sås eller planteras varje år, upp till ${max} sorter</span><div class="chips">${chip(false)}</div></div>
@@ -338,7 +346,7 @@ $('homeadd').addEventListener('click', () => { const add = homeMissing(); for (c
 on('packs', (b, s) => { if (!s.del) return; const k = 'pack-' + s.del, was = get(k, ''); put(k, ''); toast('Borttagen.', [['Ångra', () => put(k, was)]]); });
 on('todolist', (b, s) => { if (!s.del) return; const k = 'todo-' + s.del, was = get(k, ''); put(k, ''); toast('Borttaget.', [['Ångra', () => put(k, was)]]); });
 on('visit', () => { const day = local(Date.now()).date, mine = entries('visit').find(e => e.what === day && e.by === ui.name); if (mine) store.remove(mine.id); else if (!ui.name) openJoin(); else store.add(entry('visit', day)); });
-on('map', (b, s) => { ui.bed = s.b; draw(); }); on('around', (b, s) => { if (s.reset) return reset(beds.concat('greenhouse').filter(x => !others(x).length && !crops(x).some(k => C[k].per))); ui.bed = s.b; draw(); });
+on('map', (b, s) => { ui.bed = s.b; draw(); }); on('around', (b, s) => { if (s.reset) return reset(beds.concat(ghOn() ? 'greenhouse' : []).filter(x => !others(x).length && !crops(x).some(k => C[k].per))); ui.bed = s.b; draw(); });
 on('bed', (b, s) => {
   if (s.reset) return reset([ui.bed]);
   if (s.lid) {                                                     // cov also tells since when the rain is kept out, so write it only when it changes
@@ -346,6 +354,7 @@ on('bed', (b, s) => {
     return put('lid-' + ui.bed, s.lid === 'on' ? 'open' : s.lid);
   }
   if ('pots' in s) return put('gh-pots', !!s.pots);
+  if ('gh' in s) return put('gh-on', !!s.gh);
   if (!s.c) return;
   const c = crops(ui.bed), max = MAXCROPS;
   if (!c.includes(s.c) && !C[s.c].per && c.filter(k => !C[k].per).length >= max) return toast(`Bädden har redan ${max} ettåriga grödor. Ta bort en först.`);

@@ -158,7 +158,8 @@ export function warnings(days, nowMs, plan) {
       if (f && plan.any) {
         const what = plan.tender.length ? `Täck ${names(plan.tender)} med fiberduk före solnedgången, eller ta in dem.` : 'Inget frostkänsligt är planterat enligt listan. Täck gärna små plantor, och ta in det du avhärdar.';
         add('frost', f === 'frost' && plan.tender.length ? 'red' : 'amber', `${nightName(n)}: ${f === 'frost' ? 'frost' : 'risk för markfrost'}, ${T} °C`, `${what} ${f === 'risk' ? 'Marken kan frysa även när luften är över noll.' : ''}`.trim());
-      } else if (f && N.t <= -5 && plan.salad) add('hard', 'amber', `${nightName(n)}: sträng frost, ${T} °C`, 'Lägg fiberduk över vintersalladen i växthuset. Se till att inget vatten är kvar i slangarna.');
+      } else if (f && N.t <= -5 && plan.salad) add('hard', 'amber', `${nightName(n)}: sträng frost, ${T} °C`, 'Lägg fiberduk över vintersalladen. Se till att inget vatten är kvar i slangarna.');
+      else if (N.t < 10 && plan.tunnel?.length) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Stäng locket över ${names(plan.tunnel)}${plan.indoors.length ? ' och stäng växthuset' : ''}. Plantorna vill ha minst 10 °C.`);
       else if (N.t < 10 && plan.indoors.length) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Stäng växthuset. ${names(plan.indoors).replace(/^./, c => c.toUpperCase())} vill ha minst 10 °C.`);
     }
     if (n < 0) continue;

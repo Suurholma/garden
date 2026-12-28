@@ -47,7 +47,11 @@ input[type=text],input[type=number],select,textarea{width:100%;min-height:46px;b
 .map{position:relative;aspect-ratio:12.1/8.8;background:#7fa650;border:3px dashed var(--soil);margin:14px 0}
 .map button,.map span{position:absolute;overflow:hidden;font-size:clamp(13px,2vw,15px);line-height:1.12;text-align:center;display:grid;place-content:center;padding:1px}
 .map button{min-height:0;background:var(--c,var(--soil));color:var(--k,#fff);border:3px solid #2b1b11;border-radius:3px}
-.map button.gh{border-color:#dbe8ee}.map [aria-pressed=true]{outline:4px solid #f2c230;outline-offset:1px;z-index:2}
+.map button.gh{border-color:#dbe8ee}.map button.off{background:rgba(255,255,255,.18);border-style:dashed;color:#16230f}
+.map button.pots{display:flex;justify-content:space-evenly;align-items:center;background:none;border:0;padding:0;overflow:visible}.map .tall{flex-direction:column-reverse}
+.map .pots i,.tun i.pk{width:17px;height:17px;border-radius:50%;border:2px dashed #fff;background:#6b4630;color:#fff;font:700 11px/13px sans-serif;text-align:center;text-shadow:0 0 2px #000,0 0 2px #000}
+.potl{padding-left:22px;margin:10px 0}.potl li{margin-bottom:8px}.potl .none{opacity:.55}
+.map [aria-pressed=true]{outline:4px solid #f2c230;outline-offset:1px;z-index:2}
 .map button b{position:relative;z-index:1;font-weight:inherit}.map .l-on b{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 4px #000}
 .map .l-plan,.tun .l-plan{border:3px dashed #f3d9a8}.map .l-open,.tun .l-open,.map .l-on,.tun .l-on{border:3px solid #f3d9a8}
 .map .l-on::before,.tun .l-on::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#fff 0 2px,rgba(205,232,250,.4) 2px 10px)}
@@ -128,12 +132,12 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
 </section>
 <section id="month" role="tabpanel" hidden>
   <div class="pips" id="pips"></div><div class="key"><p id="keyline"></p></div>
-  <ul class="ck" id="jobs"></ul><div id="late" style="margin-top:14px"></div>
+  <ul class="ck" id="jobs"></ul><div id="extra" style="margin-top:14px"></div><div id="late" style="margin-top:14px"></div>
   <div class="nav"><button id="prev">Tillbaka</button><button id="next">Nästa</button></div>
 </section>
 <section id="beds" role="tabpanel" hidden>
   <div class="map" id="map" aria-label="Karta över trädgården, norr är uppåt"></div>
-  <div class="tun"><span><i></i>Ingen tunnel</span><span><i class="l-plan"></i>Planerad</span><span><i class="l-open"></i>Öppen</span><span><i class="l-on"></i>Stängd</span></div>
+  <div class="tun"><span><i></i>Ingen tunnel</span><span><i class="l-plan"></i>Planerad</span><span><i class="l-open"></i>Öppen</span><span><i class="l-on"></i>Stängd</span><span><i class="pk">1</i>Möjlig plats för krukor</span></div>
   <div id="around" style="margin:12px 0;display:flex;flex-wrap:wrap;gap:8px"></div>
   <p class="sub">Norr är uppåt. Uppgifter, kalender och vattning följer det du väljer här.</p>
   <div class="panel" id="bed"></div>
@@ -145,7 +149,7 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
   <h2>Fyll luckorna</h2>
   <ul class="facts">
     <li><b data-bed="B03">Norr 3</b><span>Täckt sallad till juni, sedan gurka.</span></li>
-    <li><b>Växthuset</b><span>Chili och tomat till slutet av september, sedan vintersallad.</span></li>
+    <li><b data-bed="B09">Söder 2</b><span>Chili till slutet av september, sedan vintersallad under locket.</span></li>
     <li><b>Efter löken</b><span>Spenat, sådd i augusti eller de första dagarna i september.</span></li>
     <li><b>Grönkålen</b><span>Tryck till jorden runt plantorna, annars välter höststormarna dem.</span></li>
   </ul>
@@ -190,7 +194,7 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
 <section id="build" role="tabpanel" hidden>
   <h2>Lampan till fröplantorna</h2>
   <details class="crop" open id="b-lamp"><summary>Lampa och ställning</summary>
-   <p>En dimbar panel på 65 W som hänger i två bockar. Den täcker ungefär 60 x 60 cm, alltså plats för ungefär 16 krukor på 13 cm.</p>
+   <p>En dimbar panel på 65 W som hänger i två bockar. Den täcker ungefär 60 x 60 cm, alltså plats för ungefär 25 krukor på 11 cm eller 16 på 13 cm.</p>
    <svg viewBox="0 0 380 290" role="img" class="plan"><title>Ritning: två bockar med en stång emellan, från gaveln och från sidan</title>
     <g class="pt"><text x="90" y="22">Från gaveln</text><text x="270" y="22">Från sidan</text><text x="90" y="262">60 cm bred</text><text x="90" y="280">90 cm hög</text><text x="270" y="262">80 cm mellan bockarna</text></g>
     <g class="pw"><path d="M30 236L90 56L150 236M42 201H138M180 56H360M190 56V236M350 56V236M190 232H350"/></g>
@@ -205,7 +209,7 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
    <span class="lab">Använd</span><ul><li>Börja 30 till 40 cm över plantorna och dimma till ungefär en tredjedel. Höj ljuset när de växer. Fråga butiken om deras råd.</li><li>Tänd 07 och släckt 21, varje dag. Då lyser lampan ihop med dagsljuset, plantorna får mörkt på natten och ni märker om något är fel.</li><li>Blir plantorna långa och smala behöver de mer ljus.</li><li>Krukorna på en bricka. Timer och kontakter högt och torrt, och kabeln i en båge nedåt så att droppar inte rinner in i kontakten.</li><li>Täck inte över panelen.</li></ul>
    <p class="sub">Höjd, styrka och virkesmått är uppskattningar. Ställningen är inte provbyggd.</p>
   </details>
-  <h2>Växthuset</h2>
+  <h2>(Växthuset, extra om ni hinner)</h2>
   <details class="crop" id="b-hatch"><summary>Takluckor</summary>
    <p>Två lätta luckor som öppnar sig själva när det blir varmt. Då kan dörren vara låst.</p>
    <svg viewBox="0 0 380 290" role="img" class="plan"><title>Ritning: växthuset från gaveln med en lucka på varje taksida och låga hål för luft</title>
