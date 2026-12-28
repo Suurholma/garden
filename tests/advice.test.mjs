@@ -80,7 +80,7 @@ test('no frost warning before the first planting is ticked, and none after the t
   assert.equal(f(['rad1'])[0].level, 'amber'); assert.equal(f(['tom5'])[0].level, 'red'); assert.equal(f(['tom5', 'frost']).length, 0);
 });
 test('the lists fit together: known crops, unique ids, keys short enough for the database rules', () => {
-  const known = k => !k || k === 'cover' || k === 'cabin' || Object.hasOwn(C, k);
+  const known = k => !k || ['cover', 'cabin', 'gh'].includes(k) || Object.hasOwn(C, k);
   assert.ok(JOBS.every(j => known(j[6])) && ROUNDS.every(r => known(r[6])) && Object.values(B).every(b => (b.def || []).every(known)));
   assert.equal(new Set(JOBS.map(j => j[0])).size, JOBS.length); assert.ok(JOBS.every(j => ('t-' + j[0]).length <= 40 && j[1] <= j[2]));
   assert.ok(Object.values(C).every(c => c.per ? !c.p && !c.b && c.h : c.p || c.b));
@@ -106,4 +106,10 @@ test('the plan: no potatoes or garlic, both kinds of squash, no crop next to its
 });
 test('frost: planted winter squash is protected like summer squash', () => {
   assert.deepEqual(planted(id => id === 'wsq2'), { any: true, tender: ['wsquash'], indoors: [] });
+});
+test('greenhouse jobs come in an order that works: measure, light, materials, build, before the plants move in', () => {
+  const j = id => JOBS.find(x => x[0] === id), last = id => j(id)[2];
+  assert.equal(JOBS.filter(x => x[6] === 'gh').length, 8);
+  assert.ok(j('clean')[1] <= j('gh2')[1] && last('gh2') <= last('gh3') && last('gh3') <= last('gh4'));
+  assert.ok(last('gh4') <= last('tom4') && last('gh5') <= last('tom4') && j('tom4')[1] >= last('gh4'));
 });

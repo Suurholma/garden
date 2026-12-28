@@ -66,7 +66,7 @@ function plan() {
 function places() {
   const grown = b => crops(b).some(k => growing(k)), L = [];
   const area = a => a.reduce((s, b) => { const [w, l] = cm(b); return s + w * l / 1e4; }, 0);
-  if (grown('greenhouse')) L.push({ id: 'greenhouse', rule: get('gh-pots', false) === true ? 'pots' : 'greenhouse', n: 'Växthus', area: 0, sub: list(crops('greenhouse').filter(k => growing(k)).map(k => C[k].n)) });
+  if (grown('greenhouse')) L.push({ id: 'greenhouse', rule: pots() ? 'pots' : 'greenhouse', n: 'Växthus', area: 0, sub: list(crops('greenhouse').filter(k => growing(k)).map(k => C[k].n)) });
   const cov = beds.filter(b => grown(b) && covered(b)), open = beds.filter(b => grown(b) && !covered(b));
   if (cov.length) L.push({ id: 'covered', rule: 'covered', cov, n: 'Täckta bäddar', area: area(cov), sub: list(cov.map(bed)) + '. Regnet når inte dit.' });
   if (open.length) L.push({ id: 'open', rule: 'open', n: 'Öppna bäddar', area: area(open), sub: list(open.map(bed)) });
@@ -131,7 +131,8 @@ function drawTodo() {
 }
 
 /* ---------- Month ---------- */
-const TAG = { cover: 'B03', cabin: 'Stugan' };
+const pots = () => get('gh-pots', true) !== false;                     // no beds in there, so pots until someone says otherwise
+const TAG = { cover: 'B03', cabin: 'Stugan', gh: 'Växthus' };
 const tagOn = (k, u) => !k || Object.hasOwn(TAG, k) || u.has(k);
 const jobRow = ([id, , , t, tip, when, crop]) => {
   const x = data.kv['t-' + id], on = x?.v === true;
@@ -186,7 +187,7 @@ function drawBeds() {
    <label class="lab" for="other">Annat som växer här</label><input type="text" id="other" maxlength="300" autocomplete="off" placeholder="Till exempel: dragon, kronärtskocka" data-k="other-${id}" value="${esc(get('other-' + id, ''))}"><p class="sub">Skriv ett kommatecken mellan varje växt.</p>
    ${b.out ? '' : `<p class="sub">Förslag: ${low(list((b.def || []).map(k => low(C[k].n)))) || 'inget, bädden är ledig'}.</p>${same(id) ? '' : '<button class="plain" data-reset="1">Återställ bädden till förslaget</button>'}`}
    ${annual.length && b.r && !b.in ? `<p>${annual.map(k => `<b>${C[k].n}:</b> plats för ungefär ${fit(id, k, b.cover ? (k === 'cucumber' ? 1 : early) : b.seq && same(id) ? 1 : annual.length)} plantor, ${dec(C[k].sp)} cm mellan plantorna och ${C[k].row} cm mellan raderna.`).join('<br>')}</p>` : ''}
-   ${b.out ? '' : b.in ? `<span class="lab">Var växer plantorna?</span><div class="chips"><button data-pots="" aria-pressed="${!get('gh-pots', false)}">I jorden</button><button data-pots="1" aria-pressed="${get('gh-pots', false) === true}">I krukor</button></div>`
+   ${b.out ? '' : b.in ? `<span class="lab">Var växer plantorna?</span><div class="chips"><button data-pots="" aria-pressed="${!pots()}">I jorden</button><button data-pots="1" aria-pressed="${pots()}">I krukor</button></div>`
      : `<span class="lab">Tunnel med lock</span>${drawLid(lid(id))}<div class="chips">${Object.entries(LID).map(([k, t]) => `<button data-lid="${k}" aria-pressed="${lid(id) === k}">${t}</button>`).join('')}</div>${covered(id) ? '<p class="sub">Regnet når inte dit, så bädden får egna vattningsråd.</p>' : ''}`}
    ${near ? '<p class="warn">Du odlar också tomater ute. Sätt potatisen så långt från dem som möjligt, eller i krukor, på grund av bladmögel.</p>' : ''}
    ${bad ? '<p class="warn">Tomat, chili och potatis delar sjukdomar. Välj en annan bädd, eller byt jord om det är växthuset.</p>' : ''}

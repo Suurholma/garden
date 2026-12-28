@@ -38,7 +38,7 @@ export const C={
 
 /* west, south, east, north in metres, tunnel, default crops */
 export const B={
- greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],def:['chili','tomato','wsalad'],note:'Plats för ungefär 5 chili på ena sidan och 4 tomater på andra, med en gång emellan. Vintersalladen tar över när de är borta. Bevattningen passar bra här: 9 plantor, och inget regn kommer in.'},
+ greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],def:['chili','tomato','wsalad'],note:'Plats för ungefär 5 chili på ena sidan och 4 tomater på andra, med en gång emellan. Vintersalladen tar över när de är borta. Det finns inga bäddar, så allt växer i krukor. Bevattningen passar bra här: 9 plantor, och inget regn kommer in.'},
  B01:{name:'Norr 1',s:'N1',r:[10.4,3.75,11.5,5.6],t:1,seq:1,def:['onion','pak'],note:'Lök först. När den är uppe i augusti tar pak choi över, och tunneln förlänger hösten.'},B02:{name:'Norr 2',s:'N2',r:[11.9,4,12.95,6.1],def:['beans'],note:'Klätterbönor passar bäst här: de blir höga, och i norra raden skuggar de inte de andra bäddarna.'},B03:{name:'Norr 3',s:'N3',r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spinach','pak','cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni.'},B04:{name:'Norr 4',s:'N4',r:[14.85,4,15.9,6],def:['squash'],note:'Den tidiga squashen, som ger från juli.'},
  B05:{name:'Söder 3',s:'S3',r:[10.4,1.45,11.5,3.55],t:1,def:['tomato'],note:'Bara busktomater: locket är lågt.'},B06:{name:'Söder 4',s:'S4',r:[11.9,1.5,12.95,3.65],def:['carrot']},B07:{name:'Söder 5',s:'S5',r:[13.4,1.5,14.5,3.6],def:['kale']},B08:{name:'Söder 6',s:'S6',r:[14.85,1.5,15.9,3.6],def:['wsquash'],note:'Vintersquash som skördas på hösten och går att lagra.'},
  B09:{name:'Söder 2',s:'S2',r:[9,1.4,10.15,4.25],t:1,def:['beetroot','spinach'],note:'Ungefär halva bädden var. Betorna går att lagra och bladen plockas i månader.'},B10:{name:'Söder 1',s:'S1',r:[7.4,1.4,8.65,4.9]},B11:{name:'Långbädden',s:'Lång',r:[12.1,8.35,16.6,9.2]},
@@ -58,7 +58,14 @@ export const JOBS=[
  ['tape',0,1,'Mät B09, B01, B05 och B03 med måttband','Under Bygg. Köp inte virke eller slang innan det är gjort.','Innan du köper'],
  ['chi',0,1,'Så chili inomhus','Tidigare hjälper bara om ljuset är bra.','25 jan till 20 feb','chili'],
  ['chi2',1,2,'Ge varje chili en egen kruka','När de är 2 till 3 cm höga.','','chili'],
- ['clean',1,1,'Tvätta växthuset','Tvätta rutorna ut- och invändigt. Ljuset betyder mest på våren.'],
+ ['clean',1,1,'Tvätta växthuset','Mjuk svamp och milt diskmedel, ut- och invändigt. Gammal plast kan spricka: använd handskar och skyddsglasögon, och kliv inte upp på taket.','','gh'],
+ ['gh1',0,2,'Mät och fota växthuset','Takskivornas längd och bredd, avståndet mellan reglarna, hur skivorna sitter fast, golvet och väggarna. Känn efter om stommen är stadig.','Innan ni köper något','gh'],
+ ['gh2',1,2,'Mät ljuset i växthuset','Efter tvätten, mitt på en jämnmulen dag. Mät ute och inne med en ljusmätarapp och samma telefon. Skriv upp båda värdena i växthusets anteckningar. En tumregel: under hälften av ljuset inne betyder nya takskivor, eller bladgrönt i stället för tomat.','Före takluckorna','gh'],
+ ['gh3',2,3,'Fråga föreningen och köp material till takluckorna','Två lätta luckor på högst 7 kg styck, två automatiska fönsteröppnare, gångjärn, svetsat nät, haspar och stormkedja. Mät först.','Mars eller april','gh'],
+ ['gh4',3,4,'Bygg takluckor och låga ventiler','En lucka på varje taksida, ungefär 60 x 90 cm, och ett nätat hål långt ner på två väggar. Skruva fast nätet inifrån. Då kan dörren vara låst.','Innan tomaterna planteras','gh'],
+ ['gh5',3,4,'Skaffa krukor och jord till växthuset','4 kärl på ungefär 40 liter till tomat och 5 krukor på 15 till 20 liter till chili. Alla ska ha hål i botten. Det blir ungefär 250 liter jord.','Före 20 maj','gh'],
+ ['gh6',4,5,'Häng upp en min- och maxtermometer','I skugga, i höjd med plantorna. Blir det ofta över 30 °C med öppna luckor behövs mer öppning eller skuggväv. Skriv också upp när tujan skuggar en solig dag.','När plantorna flyttar in','gh'],
+ ['gh7',9,9,'Ta in fönsteröppnarna och haspa takluckorna','Annars kan vintersolen öppna en lucka som sitter fast. Öppna för hand milda dagar.','Före frosten','gh'],
  ['let1',1,2,'Så den första sallaten inomhus','Till den täckta bädden.','15 feb till 20 mars','lettuce'],
  ['cov1',1,1,'Skaffa virke, slang, plast och kompost till B03','Listan finns i bygganvisningen under Bygg. Köp plast som är gjord för växthus, för solen bryter ner vanlig plast.','Före mars','cover'],
  ['cov2',1,2,'Rensa B03 och fyll på kompost','Upp till ungefär 3 cm under kanten. Det blir 4 säckar à 50 liter för 10 cm.','Före mitten av mars','cover'],
