@@ -236,7 +236,7 @@ function check(b) {
   return dd > 2 || dw > 2 || dl > 2 ? `Inte riktigt vinkelrät: diagonalerna skiljer ${dec(dd.toFixed(1))}, bredderna ${dec(dw.toFixed(1))} och längderna ${dec(dl.toFixed(1))} cm. Anpassa ramen efter bädden.` : 'Tillräckligt vinkelrät. Använd de här måtten.';
 }
 function drawBuild() {
-  $('title').textContent = 'Bygg'; $('who').textContent = 'Lock och mått';
+  $('title').textContent = 'Bygg'; $('who').textContent = 'Ritningar, lock och mått';
   $('meas').innerHTML = TB.map(b => `<details class="crop" ${get(`m-${b}-w1`) ? 'open' : ''}><summary>${ebed(b)}</summary><div class="m">${MF.map(([f, t]) => `<label for="m-${b}-${f}">${t}<input type="text" inputmode="decimal" maxlength="10" id="m-${b}-${f}" data-k="m-${b}-${f}" value="${esc(get(`m-${b}-${f}`, ''))}"></label>`).join('')}</div><p class="res" id="r-${b}">${check(b)}</p></details>`).join('');
   for (const x of document.querySelectorAll('[data-bed]')) x.textContent = bed(x.dataset.bed);
   $('buildlist').innerHTML = BUILD.map(([id, t, tip]) => jobRow([id, 0, 0, t, tip])).join('');

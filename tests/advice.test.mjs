@@ -113,3 +113,9 @@ test('greenhouse jobs come in an order that works: measure, light, materials, bu
   assert.ok(j('clean')[1] <= j('gh2')[1] && last('gh2') <= last('gh3') && last('gh3') <= last('gh4'));
   assert.ok(last('gh4') <= last('tom4') && last('gh5') <= last('tom4') && j('tom4')[1] >= last('gh4'));
 });
+test('lamp stand: the cut list fits the size on the drawing and the wood on the shopping list', async () => {
+  const h = (await import('node:fs')).readFileSync(new URL('../index.html', import.meta.url), 'utf8'), n = r => Number(h.match(r)[1]);
+  const leg = n(/4 ben, (\d+) cm/), bar = n(/1 stång upptill, (\d+) cm/), brace = n(/2 tvärslåar, (\d+) cm/), rail = n(/2 långa reglar nertill, (\d+) cm/), wide = n(/>(\d+) cm bred</), high = n(/>(\d+) cm hög</);
+  assert.ok(Math.abs(Math.hypot(high, wide / 2) - leg) < 1); assert.ok(Math.abs(wide * (1 - 15 / high) - brace) <= 3);   // brace 15 cm up
+  for (const cut of [[leg, leg], [leg, leg], [bar, rail, brace], [rail, brace]]) assert.ok(cut.reduce((a, b) => a + b) + cut.length * .5 <= 240);
+});
