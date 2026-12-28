@@ -34,18 +34,18 @@ export const C={
  oregano:{n:'Oregano',c:'#a06a8c',per:1,sp:30,row:30,h:[d(6,1),d(9,30)],care:['Vill ha sol och ganska mager jord.','Smakar mest precis före blomningen.','Klipp ner de vissna stjälkarna på våren.']},
  rhubarb:{n:'Rabarber',c:'#c2506a',per:1,w:1,sp:100,row:100,h:[d(5,5),d(6,25)],care:['Dra och vrid loss stjälkarna, skär inte.','Sluta skörda omkring midsommar, så att plantan hinner samla kraft.','Ta aldrig alla stjälkar på en gång.','Bladen är giftiga. Ät bara stjälkarna.','Lägg på kompost på våren eller hösten.']},
  raspberry:{n:'Hallon',c:'#b3265e',per:1,w:1,sp:50,row:150,h:[d(7,10),d(8,31)],care:['Sommarhallon: klipp bort skotten som burit frukt efter skörden, och spara årets nya skott.','Hösthallon: klipp ner allt på senhösten eller tidigt på våren.','Bind upp skotten mellan trådar.','Vattna vid torka när bären växer.']},
- bushes:{n:'Bärbuskar',c:'#5c3b6e',per:1,sp:120,row:150,h:[d(7,10),d(8,20)],care:['Beskär på vårvintern innan knopparna sväller, eller på hösten efter skörden.','Ta bort döda grenar och några av de äldsta, så att busken blir luftig.','Svarta vinbär ger mest på unga grenar och tål hårdare beskärning än röda.','Nät över när bären börjar mogna, annars tar fåglarna dem.']},
+ bushes:{n:'Bärbuskar',c:'#5c3b6e',per:1,sp:120,row:150,h:[d(7,10),d(8,20)],care:['Beskär på vårvintern innan knopparna sväller, eller på hösten efter skörden.','Ta bort döda grenar och några av de äldsta, så att busken blir luftig.','Svarta vinbär ger mest på unga grenar och tål hårdare beskärning än röda.','Nät över när bären börjar mogna, annars tar fåglarna dem.','Unga buskar: beskär inte, men vattna när det är torrt.']},
  apple:{n:'Äppelträd',c:'#7fae3c',k:'#10240f',per:1,sp:400,row:400,h:[d(8,20),d(10,10)],care:['Beskär i augusti eller september. Äpple tål också beskärning på vårvintern.','Ta bort döda grenar och grenar som korsar varandra, hellre lite varje år än mycket på en gång.','Gallra frukten om trädet bär mycket, så att grenarna inte knäcks och äpplena inte ruttnar mot varandra.','Plocka upp fallfrukt med larver i.','Sätt limringar runt stammen omkring månadsskiftet augusti och september mot frostfjäril.']},
  cherry:{n:'Körsbärsträd',c:'#8e1630',per:1,sp:400,row:400,h:[d(7,1),d(8,5)],care:['Beskär efter skörden, i juli till september. Inte på vårvintern, då blöder trädet.','Beskär lätt. Hård beskärning ökar risken för gummiflöde och silverglans.','Välj en torr dag, men inte mitt i en torrperiod.','Nät över innan bären mognar, annars tar fåglarna dem.']}
 };
 
 /* west, south, east, north in metres, tunnel, default crops */
 export const B={
- greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],def:['chili','tomato','basil','wsalad'],note:'Plats för ungefär 5 chili på ena sidan och 4 tomater på andra, med en gång emellan. Chili: 2 Anaheim, 2 Bulgarian Carrot och 1 Hot Lemon. Tomat: en var av Tigerella, Duo, Yellow Pearshaped och Palava. Basilika i krukor framför tomaterna. Vintersalladen tar över när de är borta. Det finns inga bäddar, så allt växer i krukor. Bevattningen passar bra här: 9 plantor, och inget regn kommer in.'},
+ greenhouse:{n:'Växthus',r:[6.2,5.9,8.8,8.3],in:[230,230],def:['chili','tomato','basil','wsalad'],note:'Plats för ungefär 5 chili på ena sidan och 4 tomater på andra, med en gång emellan. Chili: 2 Anaheim, 2 Bulgarian Carrot och 1 Hot Lemon. Tomat: 2 Palava till sås, 1 Tigerella och 1 Duo. Basilika i krukor framför tomaterna. Vintersalladen tar över när de är borta. Det finns inga bäddar, så allt växer i krukor. Inget regn kommer in, så vattna krukorna varje varm dag.'},
  B01:{name:'Norr 1',s:'N1',r:[10.4,3.75,11.5,5.6],t:1,seq:1,def:['onion','pak'],note:'Lök först. När den är uppe i augusti tar pak choi över, och tunneln förlänger hösten.'},B02:{name:'Norr 2',s:'N2',r:[11.9,4,12.95,6.1],def:['beans'],note:'Klätterbönan Eva längst i norr, där den inte skuggar de andra bäddarna. Den låga brytbönan Ferrari framför.'},B03:{name:'Norr 3',s:'N3',r:[13.4,4,14.5,6.05],cover:1,def:['lettuce','radish','spinach','pak','cucumber'],note:'Den tidiga bädden: påfylld med kompost och täckt från mitten av mars. Sallad på våren, sedan 3 gurkor i juni.'},B04:{name:'Norr 4',s:'N4',r:[14.85,4,15.9,6],def:['squash','flowers'],note:'Squashen Terminator, som ger från juli. Solrosor längs norra kanten, där de inte skuggar någon bädd. Plocksallat i kanten tills squashen tar plats.'},
  B05:{name:'Söder 3',s:'S3',r:[10.4,1.45,11.5,3.55],t:1,def:['tomato','basil'],note:'Bara busktomater, som Koralik: locket är lågt. Basilika i luckorna.'},B06:{name:'Söder 4',s:'S4',r:[11.9,1.5,12.95,3.65],def:['carrot','onion'],edge:['onion'],note:'Nantes tidigt och Autumn King till hösten, med några rader lök emellan. Löken ersätter inte nätet mot morotsfluga.'},B07:{name:'Söder 5',s:'S5',r:[13.4,1.5,14.5,3.6],def:['kale','radish'],edge:['radish'],note:'Scarlet, Nero di Toscana och en Kalibos. Rädisor emellan medan kålen är liten.'},B08:{name:'Söder 6',s:'S6',r:[14.85,1.5,15.9,3.6],def:['wsquash','flowers'],note:'Vintersquashen Uchiki Kuri, som skördas på hösten och går att lagra. Blåklint i kanten.'},
- B09:{name:'Söder 2',s:'S2',r:[9,1.4,10.15,4.25],t:1,def:['beetroot','spinach'],note:'Ungefär halva bädden var. Betorna går att lagra och bladen plockas i månader.'},B10:{name:'Söder 1',s:'S1',r:[7.4,1.4,8.65,4.9],def:['broad','peas','flowers'],note:'Blom- och ärtbädden: bondbönor och ärtor på var sin halva, med rosenskära, zinnia, aster och blåklint i kanten. Ingen luktärt här.'},B11:{name:'Långbädden',s:'Lång',r:[12.1,8.35,16.6,9.2]},
- runt:{n:'Utanför bäddarna',out:1,def:['bushes','apple','cherry'],note:'Träd, buskar och annat som växer runt om.'},
+ B09:{name:'Söder 2',s:'S2',r:[9,1.4,10.15,4.25],t:1,def:['beetroot','spinach'],note:'Ungefär halva bädden var. Betorna går att lagra och bladen plockas i månader.'},B10:{name:'Söder 1',s:'S1',r:[7.4,1.4,8.65,4.9],def:['broad','peas','flowers'],note:'Blom- och ärtbädden: bondbönor och ärtor på var sin halva, med rosenskära, zinnia, aster och blåklint i kanten. Ingen luktärt här.'},B11:{name:'Långbädden',s:'Lång',r:[12.1,8.35,16.6,9.2],def:['straw','bushes'],note:'Jordgubbar och vinbär, svarta och röda, gamla och unga. Låt nya jordgubbsrevor rota sig en bit från buskarna, som breder ut sig med åren.'},
+ runt:{n:'Utanför bäddarna',out:1,def:['apple','cherry'],note:'Träd, buskar och annat som växer runt om.'},
  stuga:{n:'Stugan',out:1,cabin:1}};             /* not a bed: no size and not on the map */
 /** Swaps the bed ids in a text (B03) for the names people see. The ids stay in the saved data. */
 export const bedText=(t,name)=>t.replace(/\bB(0[1-9]|1[01])\b/g,b=>name(b));
@@ -112,7 +112,6 @@ export const JOBS=[
  ['light',0,0,'Beställ odlingslampa, timer och såjord','Listan finns under Bygg. Fönstret är för mörkt för chili i januari. Ingen lampa? Köp små chiliplantor i maj i stället.','Före 25 jan','chili'],
  ['lamp1',0,0,'Bygg ställningen till lampan','Ritning och kaplista finns under Bygg. Mät panelen innan du sågar.','Före 25 jan','chili'],
  ['lamp2',0,1,'Tänd lampan när de första skotten syns','Samma dag. Ställ timern på 07 till 21. Flytta krukorna från värmemattan och ta bort locket eller plasten.','Efter sådden','chili'],
- ['last',0,0,'Fyll i vad som växte var 2026','Under Bäddar. Då varnar appen om en gröda skulle hamna efter sin egen sort.','Nu'],
  ['tape',0,1,'Mät B09, B01, B05 och B03 med måttband','Under Bygg. Köp inte virke eller slang innan det är gjort.','Innan du köper'],
  ['chi',0,1,'Så chili inomhus','8 till 9 frön om ni vill ha 5 plantor, ett i varje 7 cm kruka och ungefär 1 cm djupt. På värmemattan, med 21 till 28 °C i jorden. Kolla med termometer.','25 jan till 20 feb','chili'],
  ['chi2',1,2,'Ge varje chili en egen kruka','När de är 2 till 3 cm höga.','','chili'],
@@ -141,7 +140,7 @@ export const JOBS=[
  ['bld',2,3,'Bygg locken till B09, B05 och B01','När locket på B03 har fungerat några veckor. Ändra först det som störde dig.','Före maj'],
  ['water',2,3,'Se efter om vatten blir stående söder om bäddarna','Många grödor klarar blöta rötter dåligt. Står det kvar i flera dagar, välj en annan bädd för den grödan.'],
  ['mail',3,3,'Slå på frostmejlen igen','På GitHub: Actions, Frostvarning. Den stänger av sig själv efter 60 dagar utan ändringar. Kör den en gång för hand och se att ett testmejl kommer.','Före första planteringen'],
- ['bus1',1,2,'Beskär bärbuskarna','Ta bort döda grenar och några av de äldsta.','Innan knopparna sväller','bushes'],
+ ['bus1',1,2,'Beskär bärbuskarna','Ta bort döda grenar, och på de gamla buskarna några av de äldsta. Låt de unga buskarna vara.','Innan knopparna sväller','bushes'],
  ['str1',3,3,'Rensa jordgubbarna','Ta bort vissna blad och ogräs, och lägg lite kompost mellan plantorna.','April','straw'],
  ['str2',4,5,'Ha fiberduk redo till jordgubbsblommorna','Frost under blomningen tar bären. Täck på kvällen och ta av duken på dagen.','När de blommar','straw'],
  ['str3',5,5,'Lägg halm och nät hos jordgubbarna','Innan bären rodnar.','Juni','straw'],
@@ -156,6 +155,9 @@ export const JOBS=[
  ['che1',5,6,'Sätt nät över körsbärsträdet','Om det är litet nog. Kolla nätet ofta, så att ingen fågel fastnar.','Innan bären rodnar','cherry'],
  ['che2',6,8,'Beskär körsbärsträdet lätt','En torr dag. Vänta inte till vårvintern, då blöder trädet.','Direkt efter skörden','cherry'],
  ['cab1',2,3,'Gå runt stugan och leta skador','Tak, fönster, fasad, vindskivor och vattenbrädor. Leta efter flagnad färg, sprickor och mjukt trä. Skriv upp felen under Bäddar, Stugan.','Mars eller april','cabin'],
+ ['safe1',2,3,'Märk och fota verktyg, stuga och växthus','Det hjälper vid polisanmälan och hos försäkringen. Ta hem batteriverktyg och annat värdefullt efter varje besök.','Första besöken','cabin'],
+ ['safe2',1,3,'Kolla vad hemförsäkringen täcker på kolonilotten','Fråga om stugan, växthuset och saker som förvaras där.','','cabin'],
+ ['safe3',3,4,'Byt telefonnummer med grannarna på lotten','Fråga dem och föreningen vad som brukar stjälas. Kom också överens om vem som vattnar när ni är borta.','','cabin'],
  ['cab2',3,3,'Slå på vattnet och leta läckor','Om stugan har vatten. Titta på rören innan du öppnar kranen.','När frosten är över','cabin'],
  ['cab3',3,4,'Testa brandvarnaren','Byt batteri om den är tyst. Titta också till brandsläckaren.','Första besöken','cabin'],
  ['cab4',4,7,'Laga och måla det som behövs','Skrapa bort lös färg först. Träet ska vara rent och torrt.','Torra dagar','cabin'],
@@ -187,8 +189,6 @@ export const JOBS=[
  ['wsq1',4,4,'Så vintersquash inomhus','Ett frö per kruka. Börja i början av maj, så hinner den mogna.','1 till 10 maj','wsquash'],
  ['wsq2',5,5,'Plantera ut vintersquash','Avhärda först. Två plantor i en liten bädd.','1 till 15 juni','wsquash'],
  ['bea2',5,5,'Så eller plantera bönor ute','','Från 1 juni','beans'],
- ['wat1',3,4,'Sätt upp bevattningen och testa den','Kör den med varje droppare i en mugg i tio minuter. Muggarna ska bli ungefär lika fulla.','Innan tomaterna planteras'],
- ['wat2',9,9,'Töm bevattningen och ta in den','Vatten som blir kvar fryser och spräcker den.','Före frosten'],
  ['bro1',3,4,'Så bondbönor i B10','5 cm djupt, 20 cm mellan plantorna.','15 april till 31 maj','broad'],
  ['flo1',2,3,'Så aster inomhus','En halv till en centimeter djupt, vid 18 till 21 °C. De vill inte bli störda i rötterna, så ge varje planta en egen kruka.','20 mars till 15 apr','flowers'],
  ['flo2',3,3,'Så zinnia och rosenskära inomhus','Ljust, så att de inte blir rangliga.','April','flowers'],
@@ -227,7 +227,6 @@ export const KEY=['Förbered, och så chili i slutet av månaden.','Chilin bör 
 /* repeating checks: id, name, tip, first month, last month, days between, crop that must be in the plan */
 export const ROUNDS=[
  ['air','Vädra växthuset och locken','Soliga dagar. Stäng före kvällen så länge nätterna är kalla.',2,8,1],
- ['drip','Titta till bevattningen','Att varje droppare fungerar och att det finns vatten i tanken. De täpps igen.',4,8,3],
  ['weeds','Rensa ogräs','En halvtimme. Små ogräs är lätta att dra upp.',3,8,7],
  ['slugs','Leta efter sniglar','På kvällen, på squash, sallat och nya plantor.',4,8,3],
  ['side','Ta bort tjuvskott på höga tomater','',5,7,7,'tomato'],

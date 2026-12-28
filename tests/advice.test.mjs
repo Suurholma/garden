@@ -153,3 +153,9 @@ test('mixed beds: fillers are in the plan of their bed, sweet pea is kept from t
   for (const b of Object.values(B)) if (b.def) assert.ok(b.def.length <= 6 && b.def.some(k => !C[k].edge));
   assert.match(C.peas.care.join(), /luktärt/i); assert.match(B.B10.note, /Ingen luktärt/); assert.deepEqual(planted(id => id === 'bas2').tender, ['basil']);
 });
+test('fixed bed: Långbädden holds strawberries and bushes, and a suggested perennial is not counted twice', async () => {
+  assert.deepEqual(B.B11.def, ['straw', 'bushes']); assert.ok(!B.runt.def.includes('bushes'));
+  const a = (await import('node:fs')).readFileSync(new URL('../app.js', import.meta.url), 'utf8'), line = a.match(/const suggested = b => (.*);/)[1];
+  const suggested = new Function('b', 'crops', 'B', 'C', 'return ' + line);
+  assert.deepEqual(suggested('B11', () => ['bushes', 'straw', 'mint'], B, C).sort(), ['bushes', 'mint', 'straw']);
+});

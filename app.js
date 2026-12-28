@@ -151,7 +151,7 @@ function drawMonth() {
 /* ---------- Beds ---------- */
 function fit(b, k, share) { const [w, l] = cm(b).slice().sort((a, c) => a - c), c = C[k]; return Math.max(1, Math.floor(w / c.row + .15)) * Math.max(1, Math.floor(l / share / c.sp + .15)); }
 /** What the bed holds after a reset: the plan's crops, and the perennials that already stand there. */
-const suggested = b => [...crops(b).filter(k => C[k].per), ...(B[b].def || [])];
+const suggested = b => [...new Set([...crops(b).filter(k => C[k].per), ...(B[b].def || [])])];
 /** Fillers along the edge or between the rows: they take no share of the bed. */
 const edge = (b, k) => !!C[k].edge || same(b) && !!B[b].edge?.includes(k);
 const same = b => suggested(b).slice().sort().join() === crops(b).slice().sort().join();
