@@ -1,6 +1,7 @@
 /* The page: draws the tabs and handles taps. Data comes from store.js, weather rules from advice.js, crops and jobs from data.js. */
 import { firebaseConfig } from './config.js';
 import { openLocal, openShared, openWaiting, readLocal, LOCAL } from './store.js';
+import { scene } from './scene.js';
 import { URLS, ZONES, toDays, water, warnings, local, addDays, gap } from './advice.js';
 import { MN, d, C, B, FRAME, SEEDS, SEED_PRICE, SEED_DATE, seedUrl, packs, packText, toBuy, HOME, homeId, JOBS, KEY, ROUNDS, BUILD, TB, MF, KIN, bedText, planted } from './data.js';
 
@@ -224,7 +225,10 @@ const packName = p => esc(p.name) + (p.year ? ` (bäst före ${p.year})` : '');
 function drawSeeds() {
   const mine = packs(data.kv).sort((a, b) => a.name.localeCompare(b.name, 'sv')), left = toBuy(data.kv), base = SEEDS.filter(s => s[6]), more = SEEDS.filter(s => !s[6]), old = $('pc').value, year = new Date().getFullYear();
   $('pc').innerHTML = Object.keys(C).map(k => `<option value="${k}">${C[k].n}</option>`).join('') + '<option value="">Annat</option>'; if (old) $('pc').value = old;
-  $('packs').innerHTML = [...Object.keys(C), ''].map(k => { const P = mine.filter(p => p.crop === k); return P.length ? `<span class="lab">${k ? C[k].n : 'Annat'}</span><ul class="ck">${P.map(p => `<li class="own"><span class="pack"><b>${esc(p.name)}</b><span class="tip"><label>Bäst före <input type="text" class="py" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="år" data-year="${esc(p.id)}" aria-label="Bäst före, år, ${esc(p.name)}" value="${p.year || ''}"></label>${p.year && p.year < year ? ' Gammalt: provgro några frön först.' : ''}</span></span><button class="plain" data-del="${esc(p.id)}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></li>`).join('')}</ul>` : ''; }).join('') || '<p class="sub">Inga påsar inlagda än.</p>';
+  const open = [...document.querySelectorAll('#packs details[open]')].map(x => x.dataset.k);
+  if (newPack !== null && mine.some(p => p.crop === newPack)) { open.push(newPack); newPack = null; }
+  $('packsum').textContent = `Fröpåsar hemma (${mine.length})`; $('seedsum').textContent = `Fröer att köpa (${left.length} kvar)`;
+  $('packs').innerHTML = [...Object.keys(C), ''].map(k => { const P = mine.filter(p => p.crop === k); return P.length ? `<details data-k="${k}" ${open.includes(k) ? 'open' : ''}><summary>${k ? C[k].n : 'Annat'} (${P.length})</summary><ul class="ck">${P.map(p => `<li class="own"><span class="pack"><b>${esc(p.name)}</b><span class="tip"><label>Bäst före <input type="text" class="py" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="år" data-year="${esc(p.id)}" aria-label="Bäst före, år, ${esc(p.name)}" value="${p.year || ''}"></label>${p.year && p.year < year ? ' Gammalt: provgro några frön först.' : ''}</span></span><button class="plain" data-del="${esc(p.id)}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></li>`).join('')}</ul></details>` : ''; }).join('') || '<p class="sub">Inga påsar inlagda än.</p>';
   $('homeadd').hidden = HOME.some((h, i) => homeId(i) in data.kv);
   const row = s => { const own = mine.filter(p => p.crop === s[0]); return `<li class="own"><label><input type="checkbox" id="seed-${s[1]}" ${get('seed-' + s[1], false) === true ? 'checked' : ''}><span><b>${s[2]}</b><span class="tip">${C[s[0]].n}, ${low(s[4])}${own.length ? '. Ni har redan: ' + own.map(packName).join(', ') : ''}</span></span></label><a href="${seedUrl(s[1])}" aria-label="${s[2]} i butiken">Butik</a></li>`; };
   $('seeds').innerHTML = `<p>Bocka av påsar ni har. Allt finns hos Runåbergs fröer, ${SEED_PRICE} kr per påse, och fanns i lager ${SEED_DATE}. Varför just de här sorterna står vid varje gröda längre ner.</p>
@@ -266,7 +270,8 @@ let wantDraw = false, holdUntil = 0;
 const typing = () => document.activeElement?.matches?.('main textarea,main input[type=text],main select');   // the name and code box is never redrawn, so it need not wait
 function draw() {
   const s = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'winter', 'winter'];
-  document.documentElement.dataset.s = s[ui.tab === 'month' ? ui.m : planMonth()];
+  const m = ui.tab === 'month' ? ui.m : planMonth();
+  document.documentElement.dataset.s = s[m]; if ($('scene').dataset.m !== String(m)) { $('scene').dataset.m = m; $('scene').innerHTML = scene(m); }
   DRAW[ui.tab]();
   for (const b of document.querySelectorAll('.tabs button')) { const on = b.dataset.t === ui.tab; b.setAttribute('aria-selected', on); $(b.dataset.t).hidden = !on; }
   $('sync').textContent = SAY[state]; $('sync').dataset.s = state; keep();
@@ -317,10 +322,12 @@ function addTodo() {
   $('newtodo').value = ''; $('newtodo').blur(); put('todo-' + Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), t); toast('Tillagt i listan.');
 }
 $('todoaddb').addEventListener('click', addTodo); $('newtodo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTodo(); } });
+let newPack = null;                                                 // the crop of a packet just added: its group opens once
 const addPack = () => {
   const name = $('pn').value.trim().slice(0, 60), year = $('py').value.trim(); if (!name) return $('pn').focus();
   if (year && !/^20\d\d$/.test(year)) return toast('Skriv året med fyra siffror, till exempel 2028.');
   for (const x of ['pn', 'py']) { $(x).value = ''; $(x).blur(); }
+  newPack = $('pc').value;
   put('pack-' + Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), packText($('pc').value, year, name)); toast(`${name} är inlagd.`);
 };
 $('padd').addEventListener('click', addPack); for (const x of ['pn', 'py']) $(x).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPack(); } });

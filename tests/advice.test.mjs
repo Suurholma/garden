@@ -159,3 +159,12 @@ test('fixed bed: Långbädden holds strawberries and bushes, and a suggested per
   const suggested = new Function('b', 'crops', 'B', 'C', 'return ' + line);
   assert.deepEqual(suggested('B11', () => ['bushes', 'straw', 'mint'], B, C).sort(), ['bushes', 'mint', 'straw']);
 });
+test('season picture: twelve different pictures, seeds first, harvest in autumn, nothing broken in them', async () => {
+  const { scene } = await import('../scene.js'), all = [...Array(12).keys()].map(scene);
+  for (const s of all) { assert.match(s, /^<svg .*<\/svg>$/s); assert.ok(!/NaN|undefined|null|false|true/.test(s)); }
+  assert.equal(new Set(all).size, 12); assert.match(all[0], /Fröna väntar/); assert.ok(/#ead9b5/.test(all[0]) && !/#ead9b5/.test(all[7]) && /#e2701c/.test(all[8]) && !/#e2701c/.test(all[4]));
+});
+test('offline copy: every file the page loads is in the list', async () => {
+  const fs = await import('node:fs'), read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), sw = read('sw.js');
+  for (const [, f] of read('app.js').matchAll(/from '\.\/([\w.]+)'/g)) assert.ok(sw.includes(`'./${f}'`), f);
+});

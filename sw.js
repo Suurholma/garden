@@ -1,6 +1,6 @@
 /* Keeps a copy of the app so it opens without signal. Raise the number when a file is added or when files that belong together change. */
-const CACHE = 'garden-12';
-const FILES = ['./', './index.html', './app.js', './data.js', './advice.js', './store.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'garden-13';
+const FILES = ['./', './index.html', './app.js', './data.js', './scene.js', './advice.js', './store.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const SDK = ['app', 'auth', 'firestore'].map(x => `https://www.gstatic.com/firebasejs/13.5.1/firebase-${x}.js`);   // same version as in store.js
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))).then(() => Promise.allSettled(SDK.map(u => c.add(u))))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('garden-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

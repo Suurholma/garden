@@ -100,6 +100,8 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
 .pw path{stroke:#ba7517;stroke-width:7}.pl path{stroke:var(--mute);stroke-width:1.5}.plan .pp path{fill:#7f77dd}.plan .pk path{fill:#5f9a35}.pb path{stroke:var(--mute);stroke-width:3}
 .pa path{stroke:#378add;stroke-width:8}.pn path{stroke:#ba7517;stroke-width:4;stroke-dasharray:1 8}.ph path{stroke:#5f9a35;stroke-width:6}.po path{stroke:#7f77dd;stroke-width:5}
 .kw{background:#ba7517}.kp{background:#7f77dd}.kk{background:#5f9a35}.ka{background:#378add}#build ol{margin:0;padding-left:22px}#build ol li{margin-bottom:6px}
+#scene{margin:0 -16px}#scene svg{display:block;width:100%;height:clamp(104px,28vw,170px)}@media(min-width:820px){#scene{margin:0}}
+#packs details{border-top:1px solid var(--line)}#packs summary{font-size:17px;min-height:46px}#packs .ck{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -108,6 +110,7 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
   <div class="tabs" role="tablist"><button role="tab" data-t="today">I dag</button><button role="tab" data-t="month">Månad</button><button role="tab" data-t="beds">Bäddar</button><button role="tab" data-t="year">Året</button><button role="tab" data-t="crops">Grödor</button><button role="tab" data-t="build">Bygg</button></div>
 </div></div>
 <main class="wrap">
+<div id="scene"></div>
 <section id="today" role="tabpanel">
   <div id="warn" aria-live="polite"></div>
   <div id="visit"></div>
@@ -170,17 +173,16 @@ dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width
 
 
 <section id="crops" role="tabpanel" hidden>
+  <h2>Fröer</h2>
+  <details class="crop" id="packbox"><summary id="packsum">Fröpåsar hemma</summary><div class="m"><label for="pc">Gröda<select id="pc"></select></label><label for="py">Bäst före, år<input type="text" inputmode="numeric" id="py" maxlength="4" autocomplete="off" placeholder="Valfritt"></label></div>
+  <div class="addrow"><label for="pn">Sort<input type="text" id="pn" maxlength="60" autocomplete="off" enterkeyhint="done"></label><button class="go" id="padd">Lägg till</button></div>
+  <button class="plain" id="homeadd" hidden>Lägg in våra 42 påsar från fotona</button><div id="packs"></div></details>
+  <details class="crop" id="seedbox"><summary id="seedsum">Fröer att köpa</summary><div id="seeds"></div></details>
+  <h2>Så odlar du dem</h2>
+  <div id="cards"></div>
   <h2>Skördelogg</h2>
   <div class="panel"><div class="m"><label for="hc">Gröda<select id="hc"></select></label><label for="hk">Vikt i kg<input type="text" inputmode="decimal" id="hk"></label></div>
   <p style="margin:12px 0 0"><button class="plain" id="hadd">Lägg till skörd</button></p><p class="res" id="hsum"></p></div>
-  <h2>Fröpåsar hemma</h2>
-  <div class="panel"><div class="m"><label for="pc">Gröda<select id="pc"></select></label><label for="py">Bäst före, år<input type="text" inputmode="numeric" id="py" maxlength="4" autocomplete="off" placeholder="Valfritt"></label></div>
-  <div class="addrow"><label for="pn">Sort<input type="text" id="pn" maxlength="60" autocomplete="off" enterkeyhint="done"></label><button class="go" id="padd">Lägg till</button></div>
-  <button class="plain" id="homeadd" hidden>Lägg in våra 42 påsar från fotona</button><div id="packs"></div></div>
-  <h2>Fröer att köpa</h2>
-  <details class="crop" id="seedbox"><summary>Frölista</summary><div id="seeds"></div></details>
-  <h2>Så odlar du dem</h2>
-  <div id="cards"></div>
   <p class="foot">Fröer: sorter, dagar och lagerstatus från <a href="https://www.runabergsfroer.se/">Runåbergs fröer</a>, som provodlar i både norra och södra Sverige. <a href="https://www.runabergsfroer.se/?m=23">Dagarna</a> räknas från sådd eller utplantering ute i perfekt väder, så räkna med fler. Urvalet för Göteborg är vårt eget. Avstånd, sådd och skötsel: <a href="https://www.rhs.org.uk/vegetables">RHS grow your own</a>, och Plantagen för <a href="https://plantagen.se/artiklar/tips-och-rad/vaxtguider/tomater-odla-dina-egna">tomat</a> och <a href="https://plantagen.se/se/artiklar/tips-och-rad/vaxtguider/chili">chili</a>. Rädisor, spenat, pak choi, lök, potatis, gurka och vintersallad: The Self-Sufficiency Garden, sidorna 48 till 127. Vitlök: <a href="https://www.tv4.se/artikel/59ed73864bd8e553f30036f8/sa-odlar-du-din-egen-vitlok">TV4</a>. Både boken och RHS är skrivna för Storbritannien. Datumen för att plantera ut tomat, chili, squash och bönor är satta senare här, efter nattemperaturerna i Göteborg. Fleråriga växter: <a href="https://www.bygghemma.se/reportage-och-guider/godsla-jordgubbar/">Bygghemma om jordgubbar</a> och <a href="https://www.gardena.com/se/c/utforska/tradgardsliv/tradgardstips/beskar-barbuskar">Gardena om bärbuskar</a>. Fruktträd: <a href="https://www.biltema.se/nytt-och-nyttigt/inspiration/nar-ska-du-beskara-dina-stenfrukter/">Biltema om körsbär</a> och <a href="https://koloni.org/wp-content/uploads/2024/03/LOO_nr24_skadegorare_pa_frukttrad_webb.pdf">Koloniträdgårdsförbundet om skadegörare</a>. Stugan: <a href="https://www.byggahus.se/artiklar/arlig-skotsel-av-huset">Byggahus om årlig skötsel</a>; råden om kryddörter är allmänna och inte kontrollerade mot någon källa. För övriga grödor är datumen egna uppskattningar, så gå mer på jordens värme än på datumet.</p>
 </section>
 

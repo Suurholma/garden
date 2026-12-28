@@ -199,6 +199,7 @@ export const JOBS=[
  ['bas2',5,5,'Plantera basilika hos tomaterna','När nätterna håller sig över 10 °C.','1 till 15 juni','basil'],
  ['cane',5,5,'Sätt upp käppar och snören','Till höga tomater, klätterbönor och stora chiliplantor.'],
  ['shake',6,7,'Skaka tomatblommorna i växthuset','Öppna luckor släpper in insekter. En knackning på öppna blommor hjälper också.','','tomato'],
+ ['scale',6,6,'Ta med en våg till kolonin','En köksvåg eller hängvåg räcker. Skriv in vikten längst ner under Grödor.','Början av juli'],
  ['bush',6,6,'Sätt nät över krusbär och vinbär innan de mognar','Fåglarna hittar dem först.','','bushes'],
  ['stop',7,7,'Toppa de höga tomaterna','Fyra klasar ute, sju i växthuset.','Början av augusti','tomato'],
  ['oni3',7,7,'Ta upp och torka löken','Medan blasten fortfarande är grön, en torr dag.','Augusti','onion'],
