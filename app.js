@@ -39,9 +39,11 @@ const bed = b => B[b].name ? String(get('name-' + b, '')).trim().slice(0, 14) ||
 const place = b => B[b].name ? bed(b) : low(B[b].n), cropName = k => Object.hasOwn(C, k) ? C[k].n : k.startsWith('x:') ? k.slice(2) : '';
 const used = () => new Set(Object.keys(B).flatMap(crops));
 const covered = b => get('cov-' + b, false) === true;
-/** The tunnel on a bed: none, plan (not built yet), open or on (closed). Until somebody has chosen, it follows the build list and its ticks. */
+/** The tunnel on a bed: none, plan (not built yet), open or on (closed). Until somebody has chosen: none, or open if its building job is ticked. */
 const LID = { none: 'Ingen tunnel', plan: 'Planerad', open: 'Byggd, öppen', on: 'Byggd, stängd' };
-const lid = b => { if (covered(b)) return 'on'; const v = get('lid-' + b, ''); return ['none', 'plan', 'open'].includes(v) ? v : !TB.includes(b) ? 'none' : done(b === 'B03' ? 'cov3' : 'bld') ? 'open' : 'plan'; };
+const lid = b => { if (covered(b)) return 'on'; const v = get('lid-' + b, ''); return ['none', 'plan', 'open'].includes(v) ? v : TB.includes(b) && done(b === 'B03' ? 'cov3' : 'bld') ? 'open' : 'none'; };
+/** Tunnels are not in the plan. Their jobs appear once somebody has chosen one for a bed. */
+const tunOn = () => beds.some(b => lid(b) !== 'none');
 /** Position in the garden year: 0 is 1 January 2027, 11.9 is late December. Negative before that. */
 const pos = (ms = Date.now()) => { const [y, m, dd] = local(ms).date.split('-').map(Number); return (y - YEAR) * 12 + d(m, dd); };
 const planMonth = () => Math.max(0, Math.min(11, Math.floor(pos())));
@@ -62,7 +64,7 @@ const beds = Object.keys(B).filter(b => b !== 'greenhouse' && !B[b].out).sort((a
 function plan() {
   const out = k => [...beds, 'krukor'].some(b => crops(b).includes(k)) && growing(k, pos(), k === 'potato' ? .7 : 0), P = planted(done), name = k => low(C[k].n);
   return {
-    any: P.any, tender: P.tender.map(name), indoors: P.indoors.map(name), tunnel: P.tunnel.map(name), salad: done('ws2'), lids: beds.some(b => ['open', 'on'].includes(lid(b))), blight: ['potato', 'tomato'].some(out)
+    any: P.any, tender: P.tender.map(name), indoors: P.indoors.map(name), tunnel: P.tunnel.map(name), salad: done('ws2'), lids: beds.some(b => ['open', 'on'].includes(lid(b))), lidded: ['open', 'on'].includes(lid('B09')), vent: ghOn() || tunOn(), blight: ['potato', 'tomato'].some(out)
   };
 }
 /** The places that have something growing now, with their size. */
@@ -106,7 +108,7 @@ function drawToday() {
   $('wnote').hidden = !P.length;
   /* repeating checks */
   const m = planMonth(), live = pos() >= 0 && pos() < 12, u = used(), R = entries('round');
-  const X = live ? ROUNDS.filter(r => m >= r[3] && m <= r[4] && (!r[6] || u.has(r[6]))).map(r => { const e = R.find(x => x.what === r[0]); return { r, e, due: e ? r[5] - gap(local(e.at).date, t.date) : 0 }; }).sort((a, b) => a.due - b.due) : [];
+  const X = live ? ROUNDS.filter(r => m >= r[3] && m <= r[4] && tagOn(r[6], u)).map(r => { const e = R.find(x => x.what === r[0]); return { r, e, due: e ? r[5] - gap(local(e.at).date, t.date) : 0 }; }).sort((a, b) => a.due - b.due) : [];
   $('rounds').hidden = !X.length;
   $('roundlist').innerHTML = X.map(({ r, e, due }) => `<li class="rd ${due <= 0 ? '' : 'ok'}"><span><b>${r[1]}</b><span class="tip">${e ? 'Gjort ' + byWho(e) + '.' : r[2]}</span></span><button class="plain" data-r="${r[0]}">${due <= 0 ? 'Klart' : 'Igen'}</button></li>`).join('');
   /* next jobs */
@@ -135,8 +137,8 @@ function drawTodo() {
 
 /* ---------- Month ---------- */
 const pots = () => get('gh-pots', true) !== false;                     // no beds in there, so pots until someone says otherwise
-const TAG = { cover: 'B03', cabin: 'Stugan', gh: 'Växthus' };
-const tagOn = (k, u) => k === 'gh' ? ghOn() : !k || Object.hasOwn(TAG, k) || u.has(k);
+const TAG = { cover: 'B03', cabin: 'Stugan', gh: 'Växthus', tun: 'Tunnel' };
+const tagOn = (k, u) => k === 'gh' ? ghOn() : k === 'tun' ? tunOn() : k === 'air' ? ghOn() || tunOn() : !k || Object.hasOwn(TAG, k) || u.has(k);
 const jobRow = ([id, , , t, tip, when, crop]) => {
   const x = data.kv['t-' + id], on = x?.v === true;
   return `<li><label><input type="checkbox" id="t-${id}" ${on ? 'checked' : ''}><span>${when ? `<span class="when">${when}</span>` : ''}${crop ? `<span class="tag">${names(TAG[crop] || C[crop].n)}</span>` : ''}<b>${names(t)}</b>${on ? `<span class="by">${byWho(x)}</span>` : ''}${tip ? `<span class="tip">${names(tip)}</span>` : ''}</span></label></li>`;
@@ -182,7 +184,7 @@ function drawBeds() {
   const around = [...crops('runt').map(k => low(C[k].n)), ...others('runt').map(low)];
   const pot = [...crops('krukor').map(k => low(C[k].n)), ...others('krukor').map(low)];
   $('around').innerHTML = `<button class="plain" data-b="runt" aria-pressed="${ui.bed === 'runt'}">Utanför bäddarna${around.length ? ': ' + esc(list(around)) : ''}</button> <button class="plain" data-b="krukor" aria-pressed="${ui.bed === 'krukor'}">Krukor${pot.length ? ': ' + esc(list(pot)) : ''}</button> <button class="plain" data-b="stuga" aria-pressed="${ui.bed === 'stuga'}">Stugan</button> <button class="plain" data-reset="1">Återställ alla bäddar till förslaget</button>`;
-  if (B[ui.bed].extra && !ghOn()) { $('bed').innerHTML = `<h3>(Växthuset)</h3><p>Extra, om ni hinner. Inget i planen behöver det: chilin står under locket på ${ebed('B09')} och tomaterna i krukor.</p><p class="sub">Får ni i ordning det passar: (${low(list(B.greenhouse.def.map(k => low(C[k].n))))}).</p><button class="plain" data-gh="1">Vi använder växthuset i år</button>`; return; }
+  if (B[ui.bed].extra && !ghOn()) { $('bed').innerHTML = `<h3>(Växthuset)</h3><p>Extra, om ni hinner. Inget i planen behöver det: chilin står ute i ${ebed('B09')} och tomaterna i krukor.</p><p class="sub">Får ni i ordning det passar: (${low(list(B.greenhouse.def.map(k => low(C[k].n))))}).</p><button class="plain" data-gh="1">Vi använder växthuset i år</button>`; return; }
   if (B[ui.bed].cabin) { $('bed').innerHTML = drawCabin(); return; }
   const id = ui.bed, b = B[id], c = crops(id), own = others(id), fixed = c.length + own.length > 0 && c.every(k => C[k].per), l = get('last-' + id, ''), max = MAXCROPS;
   const bad = c.includes('tomato') && /tomato|potato/.test(l) || (c.includes('chili') || c.includes('potato')) && /potato|tomato|chili/.test(l);

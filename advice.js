@@ -143,7 +143,7 @@ export function frostLevel(t, cloud = 8, wind = 9) {
   if (t <= 2 || (t <= 4 && cloud <= 4 && wind <= 3)) return 'risk';       // clear, calm nights: the ground is colder than the air
   return null;
 }
-/** plan: {any: something is planted, tender:[names that frost kills], indoors:[those in the greenhouse], salad: winter salad is planted, lids: a lid is built, blight:bool}.
+/** plan: {any: something is planted, tender:[names that frost kills], indoors:[those in the greenhouse], salad: winter salad is planted, lids: a lid is built, lidded: the chili bed has one, vent: there is a greenhouse in use or a lid, blight:bool}.
  *  No frost warnings before the first planting is ticked. */
 export function warnings(days, nowMs, plan) {
   const today = local(nowMs).date, m = +today.slice(5, 7), W = [];
@@ -159,12 +159,13 @@ export function warnings(days, nowMs, plan) {
         const what = plan.tender.length ? `Täck ${names(plan.tender)} med fiberduk före solnedgången, eller ta in dem.` : 'Inget frostkänsligt är planterat enligt listan. Täck gärna små plantor, och ta in det du avhärdar.';
         add('frost', f === 'frost' && plan.tender.length ? 'red' : 'amber', `${nightName(n)}: ${f === 'frost' ? 'frost' : 'risk för markfrost'}, ${T} °C`, `${what} ${f === 'risk' ? 'Marken kan frysa även när luften är över noll.' : ''}`.trim());
       } else if (f && N.t <= -5 && plan.salad) add('hard', 'amber', `${nightName(n)}: sträng frost, ${T} °C`, 'Lägg fiberduk över vintersalladen. Se till att inget vatten är kvar i slangarna.');
-      else if (N.t < 10 && plan.tunnel?.length) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Stäng locket över ${names(plan.tunnel)}${plan.indoors.length ? ' och stäng växthuset' : ''}. Plantorna vill ha minst 10 °C.`);
+      else if (plan.tunnel?.length && !plan.lidded && N.t < 7) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Lägg fiberduk över ${names(plan.tunnel)} före kvällen. Plantorna vill ha minst 7 °C.`);
+      else if (N.t < 10 && plan.lidded && plan.tunnel?.length) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Stäng locket över ${names(plan.tunnel)}${plan.indoors.length ? ' och stäng växthuset' : ''}. Plantorna vill ha minst 10 °C.`);
       else if (N.t < 10 && plan.indoors.length) add('cold', 'info', `${nightName(n)}: ${T} °C`, `Stäng växthuset. ${names(plan.indoors).replace(/^./, c => c.toUpperCase())} vill ha minst 10 °C.`);
     }
     if (n < 0) continue;
-    if (d.tmax >= 25 && m >= 4 && m <= 9) add('heat', 'amber', `${dayName(n)}: ${Math.round(d.tmax)} °C`, 'Öppna växthuset och locken på morgonen. Vattna tidigt eller på kvällen.');
-    else if (d.tmax >= 18 && m >= 3 && m <= 9) add('air', 'info', `${dayName(n)}: ${Math.round(d.tmax)} °C`, 'Vädra växthuset och öppna locken när solen är framme.');
+    if (d.tmax >= 25 && m >= 4 && m <= 9) add('heat', 'amber', `${dayName(n)}: ${Math.round(d.tmax)} °C`, `${plan.vent === false ? 'Ta av fiberduken' : 'Öppna växthuset och locken'} på morgonen. Vattna tidigt eller på kvällen.`);
+    else if (plan.vent !== false && d.tmax >= 18 && m >= 3 && m <= 9) add('air', 'info', `${dayName(n)}: ${Math.round(d.tmax)} °C`, 'Vädra växthuset och öppna locken när solen är framme.');
     if (d.gust >= 18) add('wind', 'red', `${dayName(n)}: vindbyar på ${Math.round(d.gust)} m/s`, plan.lids ? 'Lossa den främre ribban på varje lock innan det börjar, och rulla plasten bakåt till gångjärnen. Stäng växthuset. Rör inte locken medan det blåser.' : 'Stäng växthuset och ta in lösa saker innan det börjar.');
     else if (d.gust >= 14) add('wind', 'amber', `${dayName(n)}: vindbyar på ${Math.round(d.gust)} m/s`, plan.lids ? 'Stäng locken med båda skjutreglarna och vingmuttrarna. Stäng växthusdörren.' : 'Stäng växthusdörren och ta in lösa saker.');
     if ((d.snow || 0) >= 5) add('snow', 'amber', `${dayName(n)}: snö, ungefär ${Math.round(d.snow)} mm i smält form`, 'Borsta av växthustaket och locken innan den blir tung.');

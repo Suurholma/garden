@@ -80,7 +80,7 @@ test('no frost warning before the first planting is ticked, and none after the t
   assert.equal(f(['rad1'])[0].level, 'amber'); assert.equal(f(['squ2'])[0].level, 'red'); assert.equal(f(['squ2', 'frost']).length, 0);
 });
 test('the lists fit together: known crops, unique ids, keys short enough for the database rules', () => {
-  const known = k => !k || ['cover', 'cabin', 'gh'].includes(k) || Object.hasOwn(C, k);
+  const known = k => !k || ['cover', 'cabin', 'gh', 'tun', 'air'].includes(k) || Object.hasOwn(C, k);
   assert.ok(JOBS.every(j => known(j[6])) && ROUNDS.every(r => known(r[6])) && Object.values(B).every(b => (b.def || []).every(known)));
   assert.equal(new Set(JOBS.map(j => j[0])).size, JOBS.length); assert.ok(JOBS.every(j => ('t-' + j[0]).length <= 40 && j[1] <= j[2]));
   assert.ok(Object.values(C).every(c => c.per ? !c.p && !c.b && c.h : c.p || c.b));
@@ -199,7 +199,7 @@ test('the greenhouse is an extra: every packet but the aubergine has a place wit
 test('chili under the lid: cold night says close the lid', () => {
   const day = (n, t) => ({ date: addDays('2027-05-20', n), tmin: 5, tmax: 12, rain: 0, night: { t, cloud: 8, wind: 5 } });
   const p = planted(id => id === 'chi4'); assert.deepEqual(p, { any: true, tender: ['chili'], indoors: [], tunnel: ['chili'] });
-  const W = warnings([day(0, 7)], Date.parse('2027-05-20T10:00:00Z'), { ...plan, tunnel: ['chili'] }); assert.match(W.find(w => w.id === 'cold').text, /Stäng locket över chili/);
+  const W = warnings([day(0, 7)], Date.parse('2027-05-20T10:00:00Z'), { ...plan, tunnel: ['chili'], lidded: true }); assert.match(W.find(w => w.id === 'cold').text, /Stäng locket över chili/);
 });
 test('an old saved suggestion follows the new plan, an own choice does not', () => {
   assert.ok(followsPlan('B09', { v: 'spinach,beetroot', at: PLAN_AT - 1 })); assert.ok(!followsPlan('B09', { v: 'spinach,beetroot', at: PLAN_AT + 1 })); assert.ok(!followsPlan('B09', { v: 'tomato', at: 1 })); assert.ok(!followsPlan('B02', { v: 'beans', at: 1 }));
@@ -211,7 +211,19 @@ test('pot places: inside the fence, clear of beds, greenhouse, box and bridge', 
   assert.deepEqual([...POTS.flatMap(p => p.k)].sort(), [...B.krukor.def].sort());
 });
 test('pots at the east fence leave the path they promise', () => { const p = POTS.find(p => p.n === 'Östra staketet'); assert.match(p.t, /80 cm gång/); assert.ok(p.r[0] - Math.max(B.B04.r[2], B.B08.r[2]) >= .8); });
-test('outdoor tomatoes are sown about 8 to 12 weeks before 1 to 15 June, well after the chili', () => {
+test('outdoor tomatoes are sown about 8 to 12 weeks before 1 to 15 June, after the chili', () => {
   const [a, b] = C.tomato.i, j = JOBS.find(x => x[0] === 'tom1'), out = JOBS.find(x => x[0] === 'pot4'); assert.equal(j[5], '25 mars till 7 april'); assert.equal(out[5], '1 till 15 juni');
-  assert.deepEqual([Math.floor(a), Math.floor(b)], [j[1], j[2]]); assert.ok(a > C.chili.i[1] + 1);
+  assert.deepEqual([Math.floor(a), Math.floor(b)], [j[1], j[2]]); assert.ok(a > C.chili.i[1]);
+});
+test('no tunnels: chili goes out 5 to 15 June, fleece below 7 degrees', () => {
+  const j = id => JOBS.find(x => x[0] === id); assert.equal(j('chi4')[5], '5 till 15 juni'); assert.equal(j('chi')[5], '10 feb till 1 mars');
+  for (const [id, w] of [['chi', C.chili.i], ['chi4', C.chili.p]]) assert.deepEqual([Math.floor(w[0]), Math.floor(w[1])], [j(id)[1], j(id)[2]]);
+  const day = (n, t) => ({ date: addDays('2027-05-20', n), tmin: 5, tmax: 12, rain: 0, night: { t, cloud: 8, wind: 5 } });
+  const W = t => warnings([{ ...day(0, 7), night: { ...day(0, 7).night, t } }], Date.parse('2027-05-20T10:00:00Z'), { ...plan, tunnel: ['chili'], vent: false }).find(w => w.id === 'cold');
+  assert.match(W(6.5).text, /fiberduk över chili/); assert.equal(W(8), undefined);
+});
+test('nothing in the plan needs a tunnel unless one is chosen', () => {
+  const L = [...JOBS.filter(j => j[6] !== 'tun').map(j => [j[0], j.join()]), ...Object.entries(B).map(([k, b]) => [k, b.note || '']), ...Object.entries(C).map(([k, c]) => [k, (c.care || []).join()])];
+  for (const [k, t] of L) if (k !== 'lamp2') assert.doesNotMatch(t, /\block(et|en)?\b|tunneln/i, k);
+  assert.deepEqual(JOBS.filter(j => j[6] === 'tun').map(j => j[0]).sort(), ['bld', 'cov1', 'cov3', 'cov5', 'film', 'night', 'tape']);
 });
